@@ -89,7 +89,7 @@
         <section class="card"><h2>Ringkasan</h2>
           <p>PBL: <strong>${sum.pblDone}/${sum.pblTotal}</strong> tahap · ${sum.casesComplete} kasus tuntas</p>${App.progressBar(sum.pblDone, sum.pblTotal, "PBL")}
           <p style="margin-top:10px">PjBL: <strong>${sum.pjblDone}/6</strong> tahap${sum.pjblProject && sum.pjblDone ? " · " + esc(sum.pjblProject.judul) : ""}</p>${App.progressBar(sum.pjblDone, 6, "PjBL")}
-          <p style="margin-top:10px">Kuis terbaik: <strong>${sum.quizBest === null ? "–" : sum.quizBest}</strong> (${sum.quizCount} percobaan)</p>
+          <p style="margin-top:10px">Kuis terbaik: <strong>${sum.quizBest === null ? "–" : sum.quizBest}</strong> (${sum.quizCount} percobaan) · Pretest <strong>${sum.pre === null ? "–" : sum.pre}</strong> · Posttest <strong>${sum.post === null ? "–" : sum.post}</strong> · N-gain <strong>${sum.gain === null ? "–" : sum.gain.toFixed(2)}</strong></p>
           <p>Refleksi: <strong>${sum.refFilled}/${D.REFLECTION.length}</strong> · Penilaian diri: <strong>${sum.attitude.complete ? sum.attitude.overall : "belum lengkap"}</strong> · Antarteman: <strong>${sum.peers}</strong></p>
         </section>
       </div>
@@ -97,7 +97,9 @@
       <h2 style="margin-top:24px">Rincian</h2>
       <section class="card stack"><h3>Studi kasus PBL</h3>${App.viewPbl(s)}</section>
       <section class="card stack" style="margin-top:16px"><h3>Proyek PjBL</h3>${App.viewPjbl(s)}</section>
-      <section class="card stack" style="margin-top:16px"><h3>Kuis</h3>${App.viewQuiz(s)}</section>
+      <section class="card stack" style="margin-top:16px"><h3>Kuis</h3>${App.viewPrePost(s)}<h4>Kuis latihan</h4>${App.viewQuiz(s)}</section>
+      <section class="card stack" style="margin-top:16px"><h3>Modul ajar</h3>${App.viewModul(s)}</section>
+      <section class="card stack" style="margin-top:16px"><h3>Observasi microteaching untuk saya</h3><p class="small muted">Termasuk observasi yang dicatat di perangkat ini dengan NIM Anda.</p>${App.viewObservasi((s.observasi || []).filter((o) => String(o.nim) === String(s.profile.nim)))}</section>
       <section class="card stack" style="margin-top:16px">${App.viewRefleksi(s)}</section>`;
   };
 

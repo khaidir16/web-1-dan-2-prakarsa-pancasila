@@ -333,6 +333,38 @@
     catatan: "Ringkasan disusun untuk keperluan perkuliahan; rujuk dokumen CP resmi terbaru dari Kemendikdasmen sebelum menyusun modul ajar. Kurikulum 2025 juga memperkenalkan 8 Dimensi Profil Lulusan sebagai pengembangan Profil Pelajar Pancasila.",
   };
 
+  const OBS_SCALE = ["Tidak terlaksana", "Kurang", "Cukup", "Baik", "Sangat baik"];
+  const OBS_SECTIONS = [
+    {
+      id: "buka",
+      judul: "Kegiatan pendahuluan",
+      items: ["Membuka pelajaran dengan salam dan doa", "Melakukan apersepsi yang mengaitkan pengalaman siswa", "Menyampaikan tujuan pembelajaran", "Mengajukan pertanyaan pemantik"],
+    },
+    { id: "pbl", judul: "Sintaks PBL", items: PBL_SYNTAX.map((s) => s.nama + ": " + s.guru) },
+    { id: "pjbl", judul: "Sintaks PjBL", items: PJBL_SYNTAX.map((s) => s.nama + ": " + s.guru) },
+    {
+      id: "kelola",
+      judul: "Pengelolaan kelas & nilai Pancasila",
+      items: ["Memfasilitasi diskusi tanpa langsung memberi jawaban", "Menguatkan nilai Pancasila yang muncul dalam diskusi/proyek", "Melibatkan seluruh siswa secara adil", "Mengelola waktu sesuai alokasi"],
+    },
+    {
+      id: "tutup",
+      judul: "Kegiatan penutup",
+      items: ["Membimbing siswa menyimpulkan pembelajaran", "Melakukan refleksi bersama siswa", "Memberi umpan balik dan tindak lanjut"],
+    },
+  ];
+
+  const MODUL_DEFAULT = {
+    satuan: "SD",
+    alokasi: "6 JP (3 × pertemuan @ 2 × 35 menit) + pelaksanaan proyek 2 minggu",
+    sarana: "Teks kasus, LKPD PBL dan PjBL, alat kebersihan/bahan proyek, kartu sila Pancasila",
+    asesmenDiagnostik: "Pertanyaan pemantik lisan untuk mengetahui pengalaman siswa terkait masalah",
+    asesmenFormatif: "Observasi diskusi, LKPD PBL, checklist dan jurnal proyek",
+    asesmenSumatif: "Rubrik produk/proyek dan presentasi solusi",
+    pengayaan: "Siswa yang sudah tuntas membuat poster ajakan menerapkan nilai Pancasila untuk kelas lain",
+    remedial: "Bimbingan kelompok kecil dengan kasus yang lebih sederhana dan contoh konkret",
+  };
+
   root.DATA = {
     SILA,
     PBL_SYNTAX,
@@ -351,5 +383,8 @@
     PEER_ASPECTS,
     REFLECTION,
     CP,
+    OBS_SCALE,
+    OBS_SECTIONS,
+    MODUL_DEFAULT,
   };
 })(typeof self !== "undefined" ? self : this);

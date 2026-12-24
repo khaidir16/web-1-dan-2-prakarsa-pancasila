@@ -7,6 +7,32 @@
   const LETTER = ["A", "B", "C", "D", "E"];
 
   // ---------- Kuis ----------
+  const MODE_LABEL = { latihan: "Kuis Latihan", pre: "Pretest", post: "Posttest" };
+
+  /** Posttest baru terbuka setelah pretest dan minimal satu kasus PBL serta satu proyek PjBL tuntas. */
+  App.postReady = function (s) {
+    const sum = App.summary(s);
+    if (!s.prepost.pre) return { ok: false, reason: "Kerjakan pretest terlebih dahulu." };
+    if (sum.casesComplete < 1 || sum.pjblDone < 6) return { ok: false, reason: "Tuntaskan minimal 1 kasus PBL dan 1 proyek PjBL sebelum posttest." };
+    return { ok: true };
+  };
+
+  function prepostCards() {
+    const pp = App.state.prepost;
+    const ready = App.postReady(App.state);
+    const g = C.nGain(pp.pre && pp.pre.score, pp.post && pp.post.score);
+    const card = (mode, data, enabled, note) => `<div class="card ${mode === "pre" ? "accent" : "gold"}"><h3>${MODE_LABEL[mode]}</h3>
+      ${data ? `<p class="stat">${data.score}</p><p class="small muted">${data.correct}/${data.total} benar · ${C.formatDate(data.at)}</p>` : `<p class="small muted">${esc(note)}</p>
+      <button type="button" class="btn ${mode === "pre" ? "" : "btn-secondary"}" data-action="quiz-start" data-mode="${mode}" ${enabled ? "" : "disabled"}>Mulai ${MODE_LABEL[mode].toLowerCase()}</button>`}</div>`;
+    return `<section aria-labelledby="pp-title"><h2 id="pp-title">Pretest–Posttest</h2>
+      <p class="small muted">Masing-masing hanya dapat dikerjakan <strong>sekali</strong>. Pembahasan pretest disembunyikan agar hasil posttest tidak bias. Peningkatan diukur dengan N-gain.</p>
+      <div class="grid grid-3">
+        ${card("pre", pp.pre, true, "Kerjakan sebelum memulai studi kasus.")}
+        ${card("post", pp.post, ready.ok, ready.ok ? "Siap dikerjakan." : ready.reason)}
+        <div class="card"><h3>N-gain</h3>${g === null ? `<p class="small muted">${pp.post ? "Tidak terdefinisi (pretest sudah maksimal)." : "Muncul setelah posttest."}</p>` : `<p class="stat">${g.toFixed(2)}</p><p class="small">Kategori <strong>${C.nGainCategory(g)}</strong> · ${Math.round(g * 100)}% (${C.nGainEffectiveness(g)})</p>`}</div>
+      </div></section>`;
+  }
+
   App.pages.kuis = function () {
     const q = App.ui.quiz;
     if (q && q.result) return result(q);
@@ -19,13 +45,16 @@
       .map((a, i) => `<tr><td>${attempts.length - i}</td><td>${C.formatDate(a.at)}</td><td>${a.correct}/${a.total}</td><td><strong>${a.score}</strong></td><td>${a.score >= D.QUIZ_KKM ? '<span class="chip ok">Tuntas</span>' : '<span class="chip warn">Belum tuntas</span>'}</td></tr>`)
       .join("");
     return `<div class="page-head"><h1>Kuis Evaluasi</h1><p>${D.QUIZ.length} soal pilihan ganda tentang konsep PBL–PjBL dan penerapan nilai Pancasila. Urutan soal diacak setiap percobaan.</p></div>
+      ${prepostCards()}
+      <section aria-labelledby="latihan-title" style="margin-top:28px"><h2 id="latihan-title">Kuis latihan</h2>
+      <p class="small muted">Boleh diulang; nilai terbaik dipakai dosen sebagai komponen kuis.</p>
       <div class="grid grid-3">
         <div class="card"><p class="muted small">KKM</p><p class="stat">${D.QUIZ_KKM}</p></div>
         <div class="card"><p class="muted small">Nilai terbaik</p><p class="stat">${best === null ? "–" : best}</p></div>
         <div class="card"><p class="muted small">Percobaan</p><p class="stat">${attempts.length}</p></div>
       </div>
-      <p style="margin:20px 0"><button type="button" class="btn" data-action="quiz-start">${attempts.length ? "Coba lagi" : "Mulai kuis"}</button></p>
-      ${rows ? `<h2>Riwayat</h2><div class="table-wrap"><table><thead><tr><th>#</th><th>Waktu</th><th>Benar</th><th>Nilai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}`;
+      <p style="margin:20px 0"><button type="button" class="btn" data-action="quiz-start" data-mode="latihan">${attempts.length ? "Coba lagi" : "Mulai kuis latihan"}</button></p>
+      ${rows ? `<h3>Riwayat</h3><div class="table-wrap"><table><thead><tr><th>#</th><th>Waktu</th><th>Benar</th><th>Nilai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}</section>`;
   };
 
   function quizForm(q) {
@@ -42,15 +71,14 @@
           .join("")}</fieldset>`;
       })
       .join("");
-    return `<div class="page-head row-between"><h1>Kuis Evaluasi</h1><span class="chip info" id="quiz-count">Terjawab ${answered}/${q.order.length}</span></div>
-      <form data-handler="quiz">${items}
+    const once = q.mode !== "latihan" ? `<p class="alert alert-warn small">${MODE_LABEL[q.mode]} hanya dapat dikumpulkan sekali. Kerjakan secara mandiri tanpa membuka materi.</p>` : "";
+    return `<div class="page-head row-between"><h1>${MODE_LABEL[q.mode]}</h1><span class="chip info" id="quiz-count">Terjawab ${answered}/${q.order.length}</span></div>
+      ${once}<form data-handler="quiz">${items}
       <div class="row"><button class="btn" type="submit">Kumpulkan jawaban</button><button type="button" class="btn btn-ghost" data-action="quiz-cancel">Batal</button></div></form>`;
   }
 
-  function result(q) {
-    const r = q.result;
-    const pass = r.score >= D.QUIZ_KKM;
-    const items = q.order
+  function discussion(q, r) {
+    return q.order
       .map((id, i) => {
         const item = qById(id);
         const d = r.detail.find((x) => x.id === id);
@@ -66,15 +94,41 @@
         <p class="small alert alert-info"><strong>Pembahasan:</strong> ${esc(item.bahas)}</p></div>`;
       })
       .join("");
+  }
+
+  function result(q) {
+    const r = q.result;
+    const back = `<button type="button" class="btn btn-ghost" data-action="quiz-cancel">Kembali</button>`;
+    if (q.mode === "pre") {
+      return `<div class="page-head"><h1>Hasil Pretest</h1></div>
+        <div class="alert alert-info" role="status"><p class="stat">${r.score}</p><p>${r.correct} dari ${r.total} benar. Pembahasan akan ditampilkan setelah posttest.</p></div>
+        <div class="row"><a class="btn" href="#/pbl">Mulai studi kasus</a>${back}</div>`;
+    }
+    if (q.mode === "post") {
+      const pre = App.state.prepost.pre;
+      const g = C.nGain(pre.score, r.score);
+      return `<div class="page-head"><h1>Hasil Posttest</h1></div>
+        <div class="grid grid-3" role="status"><div class="card"><p class="muted small">Pretest</p><p class="stat">${pre.score}</p></div>
+        <div class="card"><p class="muted small">Posttest</p><p class="stat">${r.score}</p></div>
+        <div class="card"><p class="muted small">N-gain</p><p class="stat">${g === null ? "–" : g.toFixed(2)}</p><p class="small">${g === null ? "Tidak terdefinisi" : C.nGainCategory(g) + " · " + C.nGainEffectiveness(g)}</p></div></div>
+        <div class="row" style="margin:16px 0">${back}</div><h2>Pembahasan</h2>${discussion(q, r)}`;
+    }
+    const pass = r.score >= D.QUIZ_KKM;
     return `<div class="page-head"><h1>Hasil Kuis</h1></div>
       <div class="alert ${pass ? "alert-ok" : "alert-warn"}" role="status"><p class="stat">${r.score}</p>
       <p>${r.correct} dari ${r.total} benar · ${pass ? "Tuntas (≥ KKM " + D.QUIZ_KKM + ")" : "Belum tuntas (KKM " + D.QUIZ_KKM + "). Pelajari pembahasan lalu coba lagi."}</p></div>
-      <div class="row" style="margin-bottom:16px"><button type="button" class="btn" data-action="quiz-start">Coba lagi</button><button type="button" class="btn btn-ghost" data-action="quiz-cancel">Kembali</button></div>
-      <h2>Pembahasan</h2>${items}`;
+      <div class="row" style="margin-bottom:16px"><button type="button" class="btn" data-action="quiz-start" data-mode="latihan">Coba lagi</button>${back}</div>
+      <h2>Pembahasan</h2>${discussion(q, r)}`;
   }
 
-  App.actions["quiz-start"] = () => {
-    App.ui.quiz = { order: C.shuffle(D.QUIZ.map((q) => q.id)), answers: {} };
+  App.actions["quiz-start"] = (el) => {
+    const mode = MODE_LABEL[el.dataset.mode] ? el.dataset.mode : "latihan";
+    if (mode !== "latihan" && App.state.prepost[mode]) return App.toast(MODE_LABEL[mode] + " sudah dikerjakan.", true);
+    if (mode === "post") {
+      const ready = App.postReady(App.state);
+      if (!ready.ok) return App.toast(ready.reason, true);
+    }
+    App.ui.quiz = { mode, order: C.shuffle(D.QUIZ.map((q) => q.id)), answers: {} };
     App.render({ focus: true });
     window.scrollTo(0, 0);
   };
@@ -91,10 +145,12 @@
     const q = App.ui.quiz;
     const empty = q.order.length - Object.keys(q.answers).length;
     if (empty > 0 && !window.confirm(`${empty} soal belum dijawab. Tetap kumpulkan?`)) return;
-    const questions = q.order.map(qById);
-    const r = C.scoreQuiz(questions, q.answers);
+    if (q.mode !== "latihan" && App.state.prepost[q.mode]) return App.toast(MODE_LABEL[q.mode] + " sudah dikerjakan.", true);
+    const r = C.scoreQuiz(q.order.map(qById), q.answers);
+    const record = { at: App.now(), score: r.score, correct: r.correct, total: r.total, answers: Object.assign({}, q.answers) };
     q.result = r;
-    App.state.quiz.attempts.push({ at: App.now(), score: r.score, correct: r.correct, total: r.total, answers: Object.assign({}, q.answers) });
+    if (q.mode === "latihan") App.state.quiz.attempts.push(record);
+    else App.state.prepost[q.mode] = record;
     App.save();
     App.render({ focus: true });
     window.scrollTo(0, 0);

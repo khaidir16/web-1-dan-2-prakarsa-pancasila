@@ -37,9 +37,11 @@
       ["#/materi", "📘 Materi", "Konsep, sintaks, dan alur integrasi PBL–PjBL beserta nilai Pancasila."],
       ["#/pbl", "🧩 Studi Kasus PBL", `${D.CASES.length} kasus konflik kelas dengan pilihan solusi dan umpan balik.`],
       ["#/pjbl", "🤝 Proyek PjBL", "Proyek gotong royong/kebersihan dengan checklist dan jurnal."],
-      ["#/kuis", "📝 Kuis Evaluasi", `${D.QUIZ.length} soal dengan pembahasan, KKM ${D.QUIZ_KKM}.`],
+      ["#/kuis", "📝 Kuis & Pre–Post", `${D.QUIZ.length} soal dengan pembahasan, pretest–posttest, dan N-gain.`],
       ["#/refleksi", "💭 Refleksi & Sikap", "Refleksi terstruktur, penilaian diri, dan antarteman."],
+      ["#/modul", "🗂️ Modul Ajar", "Susun modul ajar PBL–PjBL dengan isi otomatis, unduh .doc beserta lampiran."],
       ["#/lkpd", "🖨️ LKPD", "Cetak atau unduh LKPD PBL dan PjBL untuk siswa SD."],
+      ["#/observasi", "👀 Observasi", "Lembar observasi keterlaksanaan sintaks saat microteaching."],
       ["#/portofolio", "📂 Portofolio", "Ringkasan progres, ekspor untuk dosen, impor umpan balik."],
       ["#/dosen", "🎓 Mode Dosen", "Impor portofolio mahasiswa, nilai dengan rubrik, ekspor rekap."],
     ]
@@ -62,7 +64,7 @@
         <ol>
           <li><strong>Alami sebagai siswa.</strong> Kerjakan kasus dan proyek dari sudut pandang siswa SD agar Anda merasakan setiap sintaks.</li>
           <li><strong>Amati sebagai guru.</strong> Setiap tahap menampilkan peran guru dan aktivitas siswa yang harus Anda fasilitasi kelak.</li>
-          <li><strong>Siapkan perangkat ajar.</strong> Cetak atau unduh LKPD untuk praktik mengajar (microteaching/PPL).</li>
+          <li><strong>Siapkan perangkat ajar.</strong> Susun modul ajar dan LKPD untuk praktik mengajar (microteaching/PPL), lalu minta teman mengisi lembar observasi.</li>
           <li><strong>Refleksi dan dinilai dosen.</strong> Isi refleksi, ekspor portofolio, lalu terima umpan balik dosen.</li>
         </ol>
       </section>
@@ -192,9 +194,21 @@
             <span class="hint">Fitur bacakan memakai suara bawaan browser; tidak ada teks yang dikirim ke server.</span></div>
           <h3>Penyimpanan</h3>
           <p class="small">Data tersimpan di browser ini (± ${kb} KB). Data akan hilang jika riwayat/situs dihapus—cadangkan lewat <a href="#/portofolio">Portofolio</a>.</p>
+          <h3>Mode offline</h3>
+          <p class="small">Setelah dibuka sekali saat online, website tetap dapat dipakai tanpa internet. Anda juga dapat memasangnya seperti aplikasi di HP/laptop.</p>
+          ${App.installPrompt ? `<button type="button" class="btn btn-secondary" data-action="install-app">📲 Pasang aplikasi</button>` : `<p class="small muted">Jika tombol pasang tidak muncul, gunakan menu browser “Instal aplikasi” / “Tambahkan ke layar utama”.</p>`}
         </section>
       </div>`;
   };
+  App.actions["install-app"] = async () => {
+    const p = App.installPrompt;
+    if (!p) return;
+    App.installPrompt = null;
+    p.prompt();
+    await p.userChoice.catch(() => null);
+    App.render();
+  };
+
   App.changes.setting = function (el) {
     const key = el.dataset.key;
     App.state.settings[key] = el.type === "checkbox" ? el.checked : Number(el.value);

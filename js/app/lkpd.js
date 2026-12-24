@@ -131,6 +131,16 @@ th,td{border:1px solid #000;padding:6px 8px;vertical-align:top}.ident{width:auto
     return { html: lkpdPBL(cs, l.filled), name: "LKPD-PBL-" + cs.id };
   }
   App.lkpdHTML = () => current().html;
+  App.lkpdFor = function (type, id, filled) {
+    if (type === "pjbl") return lkpdPjBL(D.PROJECTS.find((p) => p.id === id) || D.PROJECTS[0], filled);
+    return lkpdPBL(D.CASES.find((c) => c.id === id) || D.CASES[0], filled);
+  };
+  /** Membungkus HTML menjadi dokumen Word (.doc) yang dapat dibuka Microsoft Word/LibreOffice. */
+  App.downloadDoc = function (name, html) {
+    const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><title>${esc(name)}</title><style>@page{size:21cm 29.7cm;margin:2cm}${LKPD_CSS}</style></head><body>${html}</body></html>`;
+    App.download(name + ".doc", "\ufeff" + doc, "application/msword");
+  };
 
   App.pages.lkpd = function () {
     const l = App.ui.lkpd;
@@ -167,9 +177,7 @@ th,td{border:1px solid #000;padding:6px 8px;vertical-align:top}.ident{width:auto
   App.actions["lkpd-print"] = () => App.printHTML(App.lkpdHTML());
   App.actions["lkpd-doc"] = () => {
     const c = current();
-    const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="utf-8"><title>${esc(c.name)}</title><style>@page{size:21cm 29.7cm;margin:2cm}${LKPD_CSS}</style></head><body>${c.html}</body></html>`;
-    App.download(c.name + (App.ui.lkpd.filled ? "-terisi" : "") + ".doc", "\ufeff" + doc, "application/msword");
+    App.downloadDoc(c.name + (App.ui.lkpd.filled ? "-terisi" : ""), c.html);
     App.toast("LKPD diunduh.");
   };
 })();

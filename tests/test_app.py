@@ -87,6 +87,11 @@ class CoreLogic(Base):
             fbWrongNim: C.validateFeedback({app:C.APP_ID, type:'feedback', nim:'1'}, '2').ok,
             csv: C.toCSV([['a,b', 'c"d', 'e']]),
             esc: C.esc('<img src=x onerror="a">'),
+            gain: C.nGain(40, 70), gainMax: C.nGain(100, 100), gainNeg: C.nGain(60, 40),
+            cats: [C.nGainCategory(0.7), C.nGainCategory(0.3), C.nGainCategory(0.29), C.nGainEffectiveness(0.35), C.nGainEffectiveness(0.5), C.nGainEffectiveness(0.8)],
+            diff: [C.difficulty(0.8), C.difficulty(0.5), C.difficulty(0.2)],
+            pctCat: [C.percentCategory(81), C.percentCategory(75), C.percentCategory(41), C.percentCategory(40)],
+            mean: C.mean([80, null, 70]),
           };
         }"""
         )
@@ -110,6 +115,13 @@ class CoreLogic(Base):
         self.assertFalse(r["fbWrongNim"])
         self.assertEqual(r["csv"], '"a,b","c""d",e')
         self.assertNotIn("<", r["esc"])
+        self.assertEqual(r["gain"], 0.5)
+        self.assertIsNone(r["gainMax"])
+        self.assertEqual(r["gainNeg"], -0.5)
+        self.assertEqual(r["cats"], ["Tinggi", "Sedang", "Rendah", "Tidak efektif", "Kurang efektif", "Efektif"])
+        self.assertEqual(r["diff"], ["Mudah", "Sedang", "Sukar"])
+        self.assertEqual(r["pctCat"], ["Sangat baik", "Baik", "Cukup", "Kurang"])
+        self.assertEqual(r["mean"], 75)
         self.assertEqual(self.errors, [])
         ctx.close()
 
@@ -211,7 +223,7 @@ class EndToEnd(Base):
 
         # ---- Kuis (jawab semua benar) ----
         page.goto(self.url + "#/kuis")
-        page.click("button[data-action='quiz-start']")
+        page.click("button[data-action='quiz-start'][data-mode='latihan']")
         answers = page.evaluate("() => Object.fromEntries(DATA.QUIZ.map(q => [q.id, q.answer]))")
         for qid, ans in answers.items():
             page.check(f"#q-{qid}-{ans}")
@@ -308,6 +320,158 @@ class EndToEnd(Base):
         for route in ["beranda", "materi", "pbl", "pjbl", "kuis", "refleksi", "lkpd", "portofolio", "dosen", "tidak-ada"]:
             page.goto(self.url + "#/" + route)
             self.assertTrue(page.inner_text("#app h1"))
+
+        self.assertEqual(self.errors, [])
+        ctx.close()
+
+
+STUB_PROGRESS = """() => {
+  const now = new Date().toISOString();
+  App.state.pbl.piket = {
+    attempts: ['b'],
+    s1: {rumusan: 'Kelas kotor karena piket tidak adil dan saling menyalahkan antar teman sekelas', pihak: 'Kelompok piket', at: now},
+    s2: {sila: [2, 5], alasan: 'Keadilan', pertanyaan: ['a', 'b'], peran: '', at: now},
+    s3: {fakta: 'Fakta', alasan: 'Alasan', pilihan: 'b', firstCorrect: true, at: now},
+    s4: {klaim: 'K', bukti: 'B', penalaran: 'P', kontra: '', rencana: 'R', at: now},
+    s5: {revisi: 'Revisi', alasan: 'Karena ada fakta baru dari diskusi', cek: [0], at: now},
+  };
+  App.state.pjbl.active = 'kelas-bersih';
+  App.state.pjbl.projects['kelas-bersih'] = {
+    checklist: {t1: true}, jurnal: [], jadwal: [],
+    s1: {pertanyaan: 'Bagaimana menjaga kelas bersih?', sila: [5], kaitan: 'K', at: now},
+    s2: {tujuan: 'T', produk: 'P', alat: '', anggota: [{nama: 'Sari', peran: 'Ketua'}], at: now},
+    s3: {jumlah: 2, at: now}, s4: {at: now}, s5: {deskripsi: 'D', tautan: '', indikator: [0], at: now},
+    s6: {berhasil: 'B', perbaikan: 'P', nilai: 'N', at: now},
+  };
+  App.save();
+}"""
+
+
+class NewFeatures(Base):
+    def answer_all(self, page, correct):
+        answers = page.evaluate("() => Object.fromEntries(DATA.QUIZ.map(q => [q.id, q.answer]))")
+        for qid, ans in answers.items():
+            page.check(f"#q-{qid}-{ans if correct else (ans + 1) % 4}")
+        page.click("form[data-handler='quiz'] button[type='submit']")
+
+    def test_prepost_modul_observasi_analitik_offline(self):
+        ctx, page = self.new_page()
+        tmp = tempfile.mkdtemp()
+        page.fill("input[name='nama']", "Rina")
+        page.fill("input[name='nim']", "2201002")
+        page.click("form[data-handler='profile'] button[type='submit']")
+
+        # ---- Pretest (semua salah), pembahasan disembunyikan, posttest terkunci ----
+        page.goto(self.url + "#/kuis")
+        self.assertTrue(page.locator("button[data-action='quiz-start'][data-mode='post']").is_disabled())
+        page.click("button[data-action='quiz-start'][data-mode='pre']")
+        self.answer_all(page, correct=False)
+        self.assertIn("Hasil Pretest", page.inner_text("#app"))
+        self.assertNotIn("Pembahasan:", page.inner_text("#app"))
+        page.click("button[data-action='quiz-cancel']")
+        self.assertEqual(page.locator("button[data-action='quiz-start'][data-mode='pre']").count(), 0)
+        self.assertIn("Tuntaskan minimal 1 kasus PBL", page.inner_text("#app"))
+
+        # ---- Posttest setelah kasus & proyek tuntas ----
+        page.evaluate(STUB_PROGRESS)
+        page.reload()
+        page.click("button[data-action='quiz-start'][data-mode='post']")
+        self.answer_all(page, correct=True)
+        text = page.inner_text("#app")
+        self.assertIn("Hasil Posttest", text)
+        self.assertIn("1.00", text)
+        self.assertIn("Tinggi", text)
+        self.assertIn("Pembahasan:", text)
+        stored = page.evaluate("() => JSON.parse(localStorage.getItem('prakarsa.v1')).prepost")
+        self.assertEqual((stored["pre"]["score"], stored["post"]["score"]), (0, 100))
+        self.assertEqual(page.evaluate("JSON.parse(localStorage.getItem('prakarsa.v1')).quiz.attempts.length"), 0)
+
+        # ---- Modul ajar: isi otomatis, draf bertahan, unduh .doc dengan lampiran ----
+        page.goto(self.url + "#/modul")
+        page.select_option("#md-case", "logat")
+        page.select_option("#md-proj", "pojok-kebinekaan")
+        page.click("button[data-action='modul-auto']")
+        self.assertIn("Logat yang Ditertawakan", page.input_value("textarea[name='pbl1']"))
+        self.assertIn("10/10 komponen", page.inner_text("#app"))
+        page.fill("textarea[name='pemahaman']", "Pemahaman versi saya")
+        page.goto(self.url + "#/beranda")
+        page.goto(self.url + "#/modul")
+        self.assertEqual(page.input_value("textarea[name='pemahaman']"), "Pemahaman versi saya")
+        with page.expect_download() as dl:
+            page.click("button[data-action='modul-doc']")
+        doc_path = os.path.join(tmp, dl.value.suggested_filename)
+        dl.value.save_as(doc_path)
+        with open(doc_path, encoding="utf-8-sig") as fh:
+            doc = fh.read()
+        self.assertIn("MODUL AJAR PENDIDIKAN PANCASILA", doc)
+        self.assertIn("Pemahaman versi saya", doc)
+        self.assertEqual(doc.count("LEMBAR KERJA PESERTA DIDIK"), 2)
+
+        # ---- Observasi microteaching ----
+        page.goto(self.url + "#/observasi")
+        page.fill("form[data-handler='observasi'] input[name='praktikan']", "Rina")
+        page.fill("form[data-handler='observasi'] input[name='nim']", "2201002")
+        page.select_option("#obs-model", "pbl")
+        self.assertEqual(page.input_value("form[data-handler='observasi'] input[name='praktikan']"), "Rina")
+        self.assertEqual(page.locator("select[name^='o-pjbl-']").count(), 0)
+        page.click("form[data-handler='observasi'] button[type='submit']")
+        self.assertEqual(page.evaluate("JSON.parse(localStorage.getItem('prakarsa.v1')).observasi.length"), 0)
+        for name in page.eval_on_selector_all("select[name^='o-']", "els => els.map(e => e.name)"):
+            page.select_option(f"select[name='{name}']", "3")
+        page.click("form[data-handler='observasi'] button[type='submit']")
+        self.assertIn("75%", page.inner_text("#app"))
+        with page.expect_download() as dl:
+            page.click("button[data-action='obs-doc']")
+        self.assertTrue(dl.value.suggested_filename.endswith(".doc"))
+
+        # ---- Ekspor lalu analitik dosen ----
+        page.goto(self.url + "#/portofolio")
+        self.assertIn("75%", page.inner_text("#app"))
+        with page.expect_download() as dl:
+            page.click("button[data-action='export-portfolio']")
+        pf_path = os.path.join(tmp, dl.value.suggested_filename)
+        dl.value.save_as(pf_path)
+
+        dctx, dpage = self.new_page()
+        dpage.goto(self.url + "#/dosen")
+        dpage.set_input_files("input[data-change='dosen-import']", pf_path)
+        dpage.click("#dview-analitik")
+        panel = dpage.inner_text("#dview-panel")
+        self.assertIn("Rata-rata N-gain", panel)
+        self.assertIn("1.00", panel)
+        self.assertEqual(dpage.locator("#dview-panel table").last.locator("tbody tr").count(), 15)
+        with dpage.expect_download() as dl:
+            dpage.click("button[data-action='item-csv']")
+        item_csv = os.path.join(tmp, "butir.csv")
+        dl.value.save_as(item_csv)
+        with open(item_csv, encoding="utf-8-sig") as fh:
+            self.assertEqual(len(fh.read().strip().splitlines()), 16)
+        dpage.goto(self.url + "#/dosen/2201002")
+        dpage.click("#dtab-modul")
+        self.assertIn("MODUL AJAR", dpage.inner_text("#dosen-panel"))
+        dpage.click("#dtab-observasi")
+        self.assertIn("75%", dpage.inner_text("#dosen-panel"))
+        dpage.click("#dtab-kuis")
+        self.assertIn("Tinggi", dpage.inner_text("#dosen-panel"))
+        dpage.goto(self.url + "#/dosen")
+        with dpage.expect_download() as dl:
+            dpage.click("button[data-action='dosen-csv']")
+        rekap = os.path.join(tmp, "rekap.csv")
+        dl.value.save_as(rekap)
+        with open(rekap, encoding="utf-8-sig") as fh:
+            lines = fh.read().splitlines()
+        self.assertIn("N-gain", lines[0])
+        self.assertIn(",0,100,1,Tinggi,10/10,75,", lines[1])
+        dctx.close()
+
+        # ---- Mode offline ----
+        self.assertTrue(page.evaluate("navigator.serviceWorker.ready.then(() => true)"))
+        page.reload()
+        page.wait_for_function("navigator.serviceWorker.controller !== null")
+        ctx.set_offline(True)
+        page.goto(self.url + "#/modul")
+        self.assertIn("Penyusun Modul Ajar", page.inner_text("#app h1"))
+        ctx.set_offline(False)
 
         self.assertEqual(self.errors, [])
         ctx.close()

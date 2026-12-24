@@ -217,6 +217,52 @@
     return rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
   }
 
+  // ---------- Statistik penelitian ----------
+  function mean(values) {
+    const v = (values || []).filter((x) => typeof x === "number" && !Number.isNaN(x));
+    return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 100) / 100 : null;
+  }
+
+  /** N-gain Hake: (post − pre) / (maks − pre). Tidak terdefinisi bila pretest sudah maksimal. */
+  function nGain(pre, post, max) {
+    const m = max === undefined ? 100 : max;
+    if (typeof pre !== "number" || typeof post !== "number" || pre >= m) return null;
+    return Math.round(((post - pre) / (m - pre)) * 10000) / 10000;
+  }
+
+  function nGainCategory(g) {
+    if (g === null || g === undefined) return "-";
+    if (g >= 0.7) return "Tinggi";
+    if (g >= 0.3) return "Sedang";
+    return "Rendah";
+  }
+
+  /** Tafsiran efektivitas N-gain persen yang lazim dipakai dalam penelitian pendidikan di Indonesia. */
+  function nGainEffectiveness(g) {
+    if (g === null || g === undefined) return "-";
+    const pct = g * 100;
+    if (pct > 76) return "Efektif";
+    if (pct >= 56) return "Cukup efektif";
+    if (pct >= 40) return "Kurang efektif";
+    return "Tidak efektif";
+  }
+
+  /** Indeks kesukaran butir p = proporsi jawaban benar. */
+  function difficulty(p) {
+    if (p === null || p === undefined) return "-";
+    if (p > 0.7) return "Mudah";
+    if (p >= 0.3) return "Sedang";
+    return "Sukar";
+  }
+
+  function percentCategory(pct) {
+    if (pct === null || pct === undefined) return "-";
+    if (pct > 80) return "Sangat baik";
+    if (pct > 60) return "Baik";
+    if (pct > 40) return "Cukup";
+    return "Kurang";
+  }
+
   function formatDate(iso) {
     if (!iso) return "-";
     const d = new Date(iso);
@@ -245,5 +291,11 @@
     validateFeedback,
     toCSV,
     formatDate,
+    mean,
+    nGain,
+    nGainCategory,
+    nGainEffectiveness,
+    difficulty,
+    percentCategory,
   };
 });

@@ -39,8 +39,15 @@
         <label class="btn">⬆️ Impor portofolio mahasiswa<input type="file" accept=".json,application/json" multiple data-change="dosen-import" class="sr-only"></label>
         <button type="button" class="btn btn-secondary" data-action="dosen-csv" ${list.length ? "" : "disabled"}>⬇️ Ekspor rekap (CSV)</button></div>
         <span class="small muted">Nilai akhir = ${w.pbl * 100}% PBL + ${w.pjbl * 100}% PjBL + ${w.kuis * 100}% kuis terbaik</span></div></div>
-      <h2 style="margin-top:20px">Mahasiswa (${list.length})</h2>
-      ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Nama</th><th>NIM</th><th>Kelas</th><th>PBL</th><th>PjBL</th><th>Kuis</th><th>Nilai PBL</th><th>Nilai PjBL</th><th>Akhir</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="muted">Belum ada portofolio yang diimpor.</p>`}`;
+      <div class="tabs" role="tablist" aria-label="Tampilan dosen" style="margin-top:20px">${[["mahasiswa", "Mahasiswa (" + list.length + ")"], ["analitik", "Analitik kelas"]]
+        .map(([k, l]) => `<button type="button" role="tab" id="dview-${k}" aria-selected="${App.ui.dosenView === k}" aria-controls="dview-panel" data-action="dosen-view" data-view="${k}">${l}</button>`)
+        .join("")}</div>
+      <section id="dview-panel" role="tabpanel" aria-labelledby="dview-${App.ui.dosenView}">${App.ui.dosenView === "analitik" ? App.analytics(list) : list.length ? `<div class="table-wrap"><table><thead><tr><th>Nama</th><th>NIM</th><th>Kelas</th><th>PBL</th><th>PjBL</th><th>Kuis</th><th>Nilai PBL</th><th>Nilai PjBL</th><th>Akhir</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="muted">Belum ada portofolio yang diimpor.</p>`}</section>`;
+  };
+  App.ui.dosenView = "mahasiswa";
+  App.actions["dosen-view"] = (el) => {
+    App.ui.dosenView = el.dataset.view;
+    App.render({ focusSel: "#dview-" + el.dataset.view });
   };
 
   function rubricTable(kind, rubric, selected, nim) {
@@ -57,7 +64,7 @@
       .join("")}</tbody></table></div>`;
   }
 
-  const TABS = { penilaian: "Penilaian", pbl: "Jawaban PBL", pjbl: "Proyek PjBL", kuis: "Kuis", refleksi: "Refleksi & sikap" };
+  const TABS = { penilaian: "Penilaian", pbl: "Jawaban PBL", pjbl: "Proyek PjBL", modul: "Modul ajar", kuis: "Kuis & pre–post", observasi: "Observasi", refleksi: "Refleksi & sikap" };
 
   function detail(nim) {
     const stu = App.dosen.students[nim];
@@ -83,7 +90,9 @@
         <div class="row"><button class="btn" type="submit">Simpan catatan</button><button type="button" class="btn btn-secondary" data-action="dosen-feedback" data-nim="${esc(nim)}">⬇️ Ekspor umpan balik (.json)</button></div></form>`;
     } else if (tab === "pbl") body = App.viewPbl(s);
     else if (tab === "pjbl") body = App.viewPjbl(s);
-    else if (tab === "kuis") body = App.viewQuiz(s);
+    else if (tab === "kuis") body = App.viewPrePost(s) + `<h3 style="margin-top:16px">Kuis latihan</h3>` + App.viewQuiz(s);
+    else if (tab === "modul") body = App.viewModul(s);
+    else if (tab === "observasi") body = App.viewObservasi(App.observationsFor(nim));
     else body = App.viewRefleksi(s);
     return `<p class="breadcrumb"><a href="#/dosen">Mode Dosen</a> / ${esc(p.nama)}</p>
       <div class="page-head"><h1>${esc(p.nama || "(tanpa nama)")}</h1><p>NIM ${esc(nim)}${p.kelas ? " · " + esc(p.kelas) : ""}${p.prodi ? " · " + esc(p.prodi) : ""} · Diekspor ${C.formatDate(stu.exportedAt)} · Diimpor ${C.formatDate(stu.importedAt)}</p></div>
@@ -149,13 +158,13 @@
   };
 
   App.actions["dosen-csv"] = () => {
-    const header = ["NIM", "Nama", "Kelas", "Prodi", "Tahap PBL", "Kasus tuntas", "Tahap PjBL", "Kuis terbaik", "Nilai PBL", "Nilai PjBL", "Nilai akhir", "Huruf", "Sikap (penilaian diri)", "Catatan"];
+    const header = ["NIM", "Nama", "Kelas", "Prodi", "Tahap PBL", "Kasus tuntas", "Tahap PjBL", "Kuis terbaik", "Nilai PBL", "Nilai PjBL", "Nilai akhir", "Huruf", "Sikap (penilaian diri)", "Pretest", "Posttest", "N-gain", "Kategori N-gain", "Kelengkapan modul", "Observasi (%)", "Catatan"];
     const rows = Object.entries(App.dosen.students).map(([nim, stu]) => {
       const p = stu.data.profile;
       const r = App.scoresFor(nim);
       const g = App.dosen.grades[nim] || {};
       const v = (x) => (x === null || x === undefined ? "" : x);
-      return [nim, p.nama, p.kelas, p.prodi, `${r.sum.pblDone}/${r.sum.pblTotal}`, r.sum.casesComplete, `${r.sum.pjblDone}/6`, v(r.sum.quizBest), v(r.parts.pbl), v(r.parts.pjbl), v(r.akhir), r.akhir === null ? "" : r.huruf, v(r.sum.attitude.overall), g.catatan || ""];
+      return [nim, p.nama, p.kelas, p.prodi, `${r.sum.pblDone}/${r.sum.pblTotal}`, r.sum.casesComplete, `${r.sum.pjblDone}/6`, v(r.sum.quizBest), v(r.parts.pbl), v(r.parts.pjbl), v(r.akhir), r.akhir === null ? "" : r.huruf, v(r.sum.attitude.overall), v(r.sum.pre), v(r.sum.post), v(r.sum.gain), r.sum.gain === null ? "" : C.nGainCategory(r.sum.gain), App.modulCompleteness(App.mergeState(stu.data).modul).done + "/" + App.modulCompleteness({}).total, v(C.mean(App.observationsFor(nim).map((o) => App.obsScore(o).pct))), g.catatan || ""];
     });
     App.download(`rekap-nilai-prakarsa-${App.today()}.csv`, "\ufeff" + C.toCSV([header, ...rows]), "text/csv;charset=utf-8");
     App.toast("Rekap diekspor.");

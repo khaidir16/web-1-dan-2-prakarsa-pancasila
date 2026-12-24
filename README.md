@@ -15,10 +15,15 @@ Alur terpadu: **masalah nyata → penyelidikan & solusi (PBL) → proyek aksi (P
 - **Studi kasus PBL**: 5 tahap berurutan yang terkunci; jawaban awal permanen; umpan balik pilihan sila dan alternatif solusi; argumen Klaim–Bukti–Penalaran; revisi beralasan dengan *diff* kata per kata.
 - **Proyek PjBL**: pertanyaan mendasar (dapat berangkat dari kasus PBL), desain & pembagian peran, jadwal, checklist + jurnal kegiatan, uji hasil berindikator, evaluasi.
 - **Kuis evaluasi**: 15 soal acak dengan pembahasan dan KKM 75.
+- **Pretest–posttest + N-gain**: masing-masing sekali; pembahasan pretest disembunyikan; posttest terbuka setelah 1 kasus PBL dan 1 proyek PjBL tuntas; N-gain Hake beserta kategori dan tafsiran efektivitas.
+- **Penyusun modul ajar**: isi otomatis dari kasus & proyek, kelengkapan 10 komponen, unduh `.doc`/cetak lengkap dengan lampiran rubrik proyek, LKPD PBL, dan LKPD PjBL.
+- **Observasi microteaching**: skor 0–4 per aspek sintaks (PBL, PjBL, atau terpadu), persentase keterlaksanaan dan kategori, cetak/unduh `.doc`; terhubung ke portofolio praktikan lewat NIM.
 - **Refleksi & penilaian sikap**: 8 pertanyaan refleksi, penilaian diri 6 dimensi Profil Pelajar Pancasila (skala 1–4, predikat), penilaian antarteman.
 - **LKPD**: PBL/PjBL, versi kosong atau terisi; cetak/simpan PDF dan unduh `.doc` (Word).
 - **Portofolio**: ringkasan, rincian, ekspor `.json` untuk dosen, pemulihan cadangan, impor umpan balik dosen.
-- **Mode dosen**: impor banyak portofolio, rubrik analitik 0–4 berbobot (PBL & PjBL), nilai akhir (40% PBL + 40% PjBL + 20% kuis terbaik), catatan, ekspor umpan balik `.json` dan rekap `.csv`.
+- **Mode dosen**: impor banyak portofolio, rubrik analitik 0–4 berbobot (PBL & PjBL), nilai akhir (40% PBL + 40% PjBL + 20% kuis terbaik), catatan, ekspor umpan balik `.json` dan rekap `.csv` (termasuk pretest, posttest, N-gain, kelengkapan modul, observasi).
+- **Analitik kelas (dosen)**: distribusi nilai huruf, rata-rata per kriteria rubrik, keterlaksanaan proses, N-gain kelas, dan analisis butir kuis (indeks kesukaran) yang dapat diekspor ke CSV.
+- **Mode offline (PWA)**: dapat dipasang seperti aplikasi dan tetap jalan tanpa internet setelah dibuka sekali.
 - **Aksesibilitas**: ukuran teks, kontras tinggi, kurangi animasi, tombol "Bacakan" (Web Speech API browser, tanpa server).
 
 Semua data tersimpan di **localStorage** browser. Tidak ada server, akun, atau API berbayar.
@@ -41,6 +46,8 @@ python3 -m http.server 8000
 # buka http://localhost:8000
 ```
 
+Saat menambah/mengganti nama berkas, perbarui daftar `ASSETS` dan naikkan `VERSION` di `sw.js`.
+
 Deploy: unggah seluruh folder ke hosting statis (Vercel, Netlify, GitHub Pages).
 
 ## Struktur
@@ -58,6 +65,10 @@ js/app/pjbl.js      proyek PjBL
 js/app/evaluasi.js  kuis, refleksi, penilaian sikap
 js/app/lkpd.js      generator LKPD
 js/app/portofolio.js portofolio & tampilan rincian
+js/app/modul.js     penyusun modul ajar
+js/app/observasi.js observasi microteaching
+js/app/analitik.js  analitik kelas & tampilan pre–post/modul
+sw.js, manifest.webmanifest  mode offline (PWA)
 js/app/dosen.js     mode dosen
 js/app/main.js      router & delegasi event
 tests/test_app.py   uji Playwright (logika inti + alur E2E)

@@ -35,6 +35,9 @@
       pbl: {},
       pjbl: { active: null, projects: {} },
       quiz: { attempts: [] },
+      prepost: { pre: null, post: null },
+      modul: {},
+      observasi: [],
       refleksi: { answers: {}, savedAt: null },
       sikap: { self: {}, savedAt: null, peers: [] },
       feedback: null,
@@ -46,13 +49,14 @@
   function merge(base, incoming) {
     const out = Object.assign(base, incoming || {});
     const fresh = defaultState();
-    for (const k of ["profile", "settings", "pjbl", "quiz", "refleksi", "sikap"]) {
+    for (const k of ["profile", "settings", "pjbl", "quiz", "refleksi", "sikap", "prepost", "modul"]) {
       out[k] = Object.assign(fresh[k], (incoming && incoming[k]) || {});
     }
     for (const k of ["pbl", "drafts"]) if (!out[k] || typeof out[k] !== "object") out[k] = {};
     if (!out.pjbl.projects || typeof out.pjbl.projects !== "object") out.pjbl.projects = {};
     if (!Array.isArray(out.quiz.attempts)) out.quiz.attempts = [];
     if (!Array.isArray(out.sikap.peers)) out.sikap.peers = [];
+    if (!Array.isArray(out.observasi)) out.observasi = [];
     return out;
   }
 
@@ -284,7 +288,13 @@
     const quizBest = scores.length ? Math.max(...scores) : null;
     const refFilled = D.REFLECTION.filter((r) => String((s.refleksi.answers || {})[r.id] || "").trim()).length;
     const att = C.attitudeScore(D.ATTITUDE, D.DIMENSIONS, s.sikap.self);
+    const pp = s.prepost || {};
+    const pre = pp.pre ? pp.pre.score : null;
+    const post = pp.post ? pp.post.score : null;
     return {
+      pre,
+      post,
+      gain: C.nGain(pre, post),
       pblDone,
       pblTotal: D.CASES.length * 5,
       casesComplete,

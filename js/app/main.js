@@ -100,6 +100,14 @@
   });
 
   App.applySettings();
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    App.installPrompt = e;
+    if (parseRoute().page === "pengaturan") App.render();
+  });
   if (!location.hash) history.replaceState(null, "", "#/beranda");
   App.render();
 })();
