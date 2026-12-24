@@ -14,42 +14,47 @@
     {
       n: 1,
       nama: "Orientasi peserta didik pada masalah",
+      pendek: "Orientasi masalah",
       guru: "Menyajikan masalah autentik yang dekat dengan kehidupan siswa dan memotivasi siswa terlibat.",
       siswa: "Mengamati masalah, mengenali pihak yang terlibat, dan merumuskan masalah dengan kalimat sendiri.",
     },
     {
       n: 2,
       nama: "Mengorganisasi peserta didik untuk belajar",
+      pendek: "Organisasi belajar",
       guru: "Membentuk kelompok, membagi peran, dan membantu siswa menyusun pertanyaan penyelidikan.",
       siswa: "Mengaitkan masalah dengan nilai Pancasila dan menyusun pertanyaan yang perlu dijawab.",
     },
     {
       n: 3,
       nama: "Membimbing penyelidikan individu maupun kelompok",
+      pendek: "Penyelidikan",
       guru: "Memfasilitasi pengumpulan informasi tanpa langsung memberikan jawaban.",
       siswa: "Mengumpulkan fakta, menimbang beberapa alternatif solusi, dan memilih yang paling sesuai nilai Pancasila.",
     },
     {
       n: 4,
       nama: "Mengembangkan dan menyajikan hasil karya",
+      pendek: "Penyajian hasil",
       guru: "Membimbing siswa menyusun argumen dan menyajikan solusi.",
       siswa: "Menyajikan solusi dengan klaim, bukti, dan penalaran yang jelas serta rencana aksi.",
     },
     {
       n: 5,
       nama: "Menganalisis dan mengevaluasi proses pemecahan masalah",
+      pendek: "Evaluasi proses",
       guru: "Memandu refleksi terhadap proses dan hasil penyelidikan.",
       siswa: "Merevisi jawaban awal dengan alasan dan merefleksikan proses berpikirnya.",
     },
   ];
 
   const PJBL_SYNTAX = [
-    { n: 1, nama: "Penentuan pertanyaan mendasar", guru: "Memantik pertanyaan esensial yang menuntut aksi nyata.", siswa: "Merumuskan pertanyaan pemandu proyek dan mengaitkannya dengan nilai Pancasila." },
-    { n: 2, nama: "Mendesain perencanaan proyek", guru: "Membimbing penetapan tujuan, produk, alat-bahan, dan pembagian peran.", siswa: "Menyusun rancangan proyek dan membagi tugas secara adil." },
-    { n: 3, nama: "Menyusun jadwal", guru: "Membantu menyusun linimasa yang realistis.", siswa: "Membuat jadwal kegiatan beserta penanggung jawabnya." },
-    { n: 4, nama: "Memonitor peserta didik dan kemajuan proyek", guru: "Memantau keaktifan dan kemajuan melalui checklist dan jurnal.", siswa: "Melaksanakan kegiatan, mencentang checklist, dan mengisi jurnal harian." },
-    { n: 5, nama: "Menguji hasil", guru: "Menilai produk dan ketercapaian indikator.", siswa: "Mendeskripsikan produk dan memeriksa indikator keberhasilan." },
-    { n: 6, nama: "Mengevaluasi pengalaman", guru: "Memfasilitasi refleksi kelompok dan individu.", siswa: "Merefleksikan proses, kendala, dan nilai Pancasila yang dipraktikkan." },
+    { n: 1, nama: "Penentuan pertanyaan mendasar", pendek: "Pertanyaan mendasar", guru: "Memantik pertanyaan esensial yang menuntut aksi nyata.", siswa: "Merumuskan pertanyaan pemandu proyek dan mengaitkannya dengan nilai Pancasila." },
+    { n: 2, nama: "Mendesain perencanaan proyek", pendek: "Desain proyek", guru: "Membimbing penetapan tujuan, produk, alat-bahan, dan pembagian peran.", siswa: "Menyusun rancangan proyek dan membagi tugas secara adil." },
+    { n: 3, nama: "Menyusun jadwal", pendek: "Jadwal", guru: "Membantu menyusun linimasa yang realistis.", siswa: "Membuat jadwal kegiatan beserta penanggung jawabnya." },
+    { n: 4, nama: "Memonitor peserta didik dan kemajuan proyek", pendek: "Monitoring", guru: "Memantau keaktifan dan kemajuan melalui checklist dan jurnal.", siswa: "Melaksanakan kegiatan, mencentang checklist, dan mengisi jurnal harian." },
+    { n: 5, nama: "Menguji hasil", pendek: "Uji hasil", guru: "Menilai produk dan ketercapaian indikator.", siswa: "Mendeskripsikan produk dan memeriksa indikator keberhasilan." },
+    { n: 6, nama: "Mengevaluasi pengalaman", pendek: "Evaluasi", guru: "Memfasilitasi refleksi kelompok dan individu.", siswa: "Merefleksikan proses, kendala, dan nilai Pancasila yang dipraktikkan." },
   ];
 
   const INTEGRATION_FLOW = [

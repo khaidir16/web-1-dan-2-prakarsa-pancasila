@@ -39,7 +39,11 @@ Gagasan ditulis ulang dalam JavaScript murni; tidak ada kode framework yang disa
 
 ## Desain
 
-Tipografi memakai **Plus Jakarta Sans** (SIL Open Font License 1.1, lihat `assets/fonts/OFL.txt`) yang disimpan lokal agar tetap tampil saat offline. Palet merah–emas bertema Pancasila, dengan mode kontras tinggi dan pengurangan animasi.
+- **Tata letak:** sidebar berkelompok dengan penghitung progres; beranda asimetris (panel "Lanjutkan", angka, peta perjalanan belajar); halaman kasus berbentuk meja kerja (kasus menempel di kiri, isian di kanan); kuis dengan navigator soal; panel nilai dosen yang menempel saat menilai.
+- **Tipografi:** Plus Jakarta Sans (teks) dan Fraunces (judul), keduanya SIL Open Font License 1.1 (`assets/fonts/`), disimpan lokal agar tetap tampil saat offline.
+- **Nuansa batik:** motif garis buatan sendiri yang terinspirasi kawung, parang, dan truntum (`assets/batik/`), dipakai tipis sebagai tekstur dan pembatas.
+- **Animasi:** transisi masuk halaman, kemunculan saat digulir, angka menghitung naik, garis perjalanan tergambar, penanda menu meluncur. Seluruhnya nonaktif bila pengguna memilih "Kurangi animasi" atau `prefers-reduced-motion`.
+- Mode kontras tinggi menghilangkan dekorasi dan memperkuat garis.
 
 ## Menjalankan
 

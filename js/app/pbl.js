@@ -11,21 +11,19 @@
 
   App.pages.pbl = function (caseId) {
     if (caseId) return casePage(caseId);
-    const cards = D.CASES.map((cs) => {
+    const rows = D.CASES.map((cs, i) => {
       const done = C.countDone(App.caseDone(App.state.pbl[cs.id]), 5);
-      return `<a class="card card-link accent" href="#/pbl/${cs.id}">
-        <div class="row-between"><span class="chip info">${esc(cs.fase)}</span>${done === 5 ? '<span class="chip ok">Tuntas</span>' : ""}</div>
-        <h3 style="margin-top:10px">${esc(cs.judul)}</h3>
-        <p class="small muted">${esc(cs.ringkas)}</p>
-        <p class="small"><strong>Tema:</strong> ${esc(cs.tema)}</p>
-        <p>${App.silaChips(cs.silaKunci)}</p>
-        <p class="small muted">${done}/5 tahap</p>${App.progressBar(done, 5, "Progres " + cs.judul)}
-      </a>`;
+      return `<li><a class="index-row" href="#/pbl/${cs.id}">
+        <span class="index-no">${String(i + 1).padStart(2, "0")}</span>
+        <span class="index-body"><strong>${esc(cs.judul)}</strong><span class="muted">${esc(cs.ringkas)}</span>
+          <span class="index-tags">${esc(cs.tema)} · ${esc(cs.fase)} · ${App.silaChips(cs.silaKunci)}</span></span>
+        <span class="index-status"><span class="segs" role="img" aria-label="${done} dari 5 sintaks">${[1, 2, 3, 4, 5].map((n) => `<i style="--k:${n}" class="${n <= done ? "on" : ""}"></i>`).join("")}</span>
+          <span class="small muted">${done === 5 ? "Tuntas" : done + "/5 sintaks"}</span></span></a></li>`;
     }).join("");
     return `<div class="page-head"><h1>Studi Kasus PBL</h1>
       <p>Pilih kasus konflik kecil di kelas. Setiap kasus diselesaikan melalui lima sintaks PBL secara berurutan—tahap berikutnya terbuka setelah tahap sebelumnya selesai.</p></div>
-      <p class="alert alert-info small"><strong>Untuk mahasiswa PGSD:</strong> kerjakan kasus sebagai siswa SD, sambil memperhatikan kotak “Peran guru” di setiap tahap—itulah yang akan Anda fasilitasi saat mengajar.</p>
-      <div class="grid grid-2">${cards}</div>`;
+      <p class="note">Kerjakan sebagai siswa SD, sambil memperhatikan kotak “Peran guru” di setiap tahap—itulah yang akan Anda fasilitasi saat mengajar.</p>
+      <ol class="index-list">${rows}</ol>`;
   };
 
   function casePage(id) {
@@ -38,15 +36,21 @@
     const panel = [null, stage1, stage2, stage3, stage4, stage5][cur](cs, st);
     return `<p class="breadcrumb"><a href="#/pbl">Studi Kasus PBL</a> / ${esc(cs.judul)}</p>
       <div class="page-head"><h1>${esc(cs.judul)}</h1><p class="row"><span class="chip info">${esc(cs.fase)}</span><span class="chip">${esc(cs.tema)}</span></p></div>
-      <section class="case-reader" aria-labelledby="case-title">
-        <div class="row-between"><h2 id="case-title" style="font-size:1.1rem;margin:0">Kasus</h2>${App.speakBtn("case-text")}</div>
-        <div id="case-text">${cs.narasi.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
-      </section>
-      <details style="margin-top:12px"><summary>Tokoh & pertanyaan pemantik</summary>
-        <p><strong>Tokoh:</strong> ${cs.tokoh.map(esc).join(", ")}</p>
-        <ul>${cs.pemantik.map((q) => `<li>${esc(q)}</li>`).join("")}</ul></details>
-      ${App.stepper(D.PBL_SYNTAX, access, cur, "pbl-stage", id)}
-      <section class="card accent" aria-labelledby="stage-title">${App.stageIntro(D.PBL_SYNTAX, cur, 5, "PBL")}${panel}</section>`;
+      <div class="desk">
+        <aside class="desk-side">
+          <section class="case-reader" aria-labelledby="case-title">
+            <div class="row-between"><h2 id="case-title" class="panel-title">Kasus</h2>${App.speakBtn("case-text")}</div>
+            <div id="case-text">${cs.narasi.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+          </section>
+          <details><summary>Tokoh & pertanyaan pemantik</summary>
+            <p><strong>Tokoh:</strong> ${cs.tokoh.map(esc).join(", ")}</p>
+            <ul>${cs.pemantik.map((q) => `<li>${esc(q)}</li>`).join("")}</ul></details>
+        </aside>
+        <div class="desk-main">
+          ${App.stepper(D.PBL_SYNTAX, access, cur, "pbl-stage", id)}
+          <section class="card accent" aria-labelledby="stage-title">${App.stageIntro(D.PBL_SYNTAX, cur, 5, "PBL")}${panel}</section>
+        </div>
+      </div>`;
   }
 
   function nextBtn(cs, n) {
@@ -175,7 +179,7 @@
   }
   function goStage(id, n) {
     App.ui.pblStage[id] = n;
-    App.render({ focusSel: "#stage-title" });
+    App.render({ focusSel: "#stage-title", swap: ".desk-main > .card" });
   }
 
   App.actions["pbl-stage"] = (el) => goStage(el.dataset.id, Number(el.dataset.stage));

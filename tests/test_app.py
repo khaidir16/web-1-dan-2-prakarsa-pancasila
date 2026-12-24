@@ -280,7 +280,7 @@ class EndToEnd(Base):
         for c in ["j1", "j2", "j3", "j4", "j5", "j6"]:
             dpage.check(f"#rb-pjbl-{c}-3")
         # PBL 100, PjBL 75, kuis 100 -> 0.4*100 + 0.4*75 + 0.2*100 = 90
-        self.assertIn("90", dpage.inner_text(".grid .card:nth-child(3) .stat"))
+        self.assertIn("90", dpage.inner_text("#final-score"))
         dpage.fill("form[data-handler='dosen-catatan'] textarea", "Bagus, pertajam bukti.")
         dpage.click("form[data-handler='dosen-catatan'] button[type='submit']")
         dpage.click("#dtab-pbl")
@@ -475,6 +475,33 @@ class NewFeatures(Base):
 
         self.assertEqual(self.errors, [])
         ctx.close()
+
+
+class Motion(Base):
+    def test_count_up_and_reduced_motion(self):
+        ctx, page = self.new_page()
+        page.fill("input[name='nama']", "Dewi")
+        page.fill("input[name='nim']", "2201003")
+        page.click("form[data-handler='profile'] button[type='submit']")
+        page.evaluate(STUB_PROGRESS)
+        page.goto(self.url + "#/materi")
+        page.goto(self.url + "#/beranda")
+        self.assertTrue(page.evaluate("document.getElementById('app').classList.contains('anim-enter')"))
+        page.wait_for_function("document.querySelector('[data-count]') && document.querySelector('.figures').classList.contains('in')")
+        page.wait_for_timeout(900)
+        counts = page.eval_on_selector_all("[data-count]", "els => els.map(e => [e.textContent, e.dataset.count])")
+        self.assertTrue(counts)
+        for shown, target in counts:
+            self.assertEqual(float(shown), float(target))
+        ctx.close()
+
+        rctx = self.browser.new_context(reduced_motion="reduce")
+        rpage = rctx.new_page()
+        rpage.goto(self.url + "#/pbl")
+        self.assertFalse(rpage.evaluate("document.getElementById('app').classList.contains('anim-enter')"))
+        self.assertEqual(rpage.locator(".reveal").count(), 0)
+        rctx.close()
+        self.assertEqual(self.errors, [])
 
 
 if __name__ == "__main__":

@@ -94,7 +94,7 @@
             .map((x) => `<tr><td>${esc(x.s.profile.nama)}</td><td>${x.r.sum.pre}</td><td>${x.r.sum.post}</td><td>${fmt(x.r.sum.gain, 2)}</td><td>${C.nGainCategory(x.r.sum.gain)}</td></tr>`)
             .join("")}</tbody></table></div>` : '<p class="muted small">Belum ada mahasiswa dengan pretest dan posttest lengkap.</p>'}
       </section>
-      <section class="card" style="margin-top:16px"><div class="row-between"><h3>Analisis butir kuis</h3><button type="button" class="btn btn-secondary btn-sm" data-action="item-csv">⬇️ Ekspor analisis butir (CSV)</button></div>
+      <section class="card" style="margin-top:16px"><div class="row-between"><h3>Analisis butir kuis</h3><button type="button" class="btn btn-secondary btn-sm" data-action="item-csv">Ekspor analisis butir (CSV)</button></div>
         <p class="small muted">p = proporsi jawaban benar (pretest, posttest, dan percobaan latihan terakhir). Tingkat kesukaran memakai p posttest bila ada: &gt;0,70 mudah; 0,30–0,70 sedang; &lt;0,30 sukar.${sukar.length ? ` <strong>${sukar.length} butir sukar</strong> perlu dibahas ulang.` : ""}</p>
         <div class="table-wrap"><table><thead><tr><th>No</th><th>Soal</th><th>p pretest</th><th>p posttest</th><th>p latihan</th><th>Tingkat</th></tr></thead><tbody>${items
           .map((it) => `<tr><td>${it.no}</td><td class="small">${esc(it.q.soal)}</td><td>${pct(it.pre)}</td><td>${pct(it.post)}</td><td>${pct(it.lat)}</td><td><span class="chip ${it.tingkat === "Sukar" ? "warn" : it.tingkat === "Mudah" ? "ok" : "info"}">${it.tingkat}</span></td></tr>`)

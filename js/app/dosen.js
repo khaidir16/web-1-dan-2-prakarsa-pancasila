@@ -36,8 +36,8 @@
       <p>Impor berkas portofolio (.json) dari mahasiswa, nilai dengan rubrik analitik 0–4 berbobot, lalu ekspor rekap dan umpan balik.</p></div>
       <p class="alert alert-warn small">Mode ini tidak memakai akun/login: data impor dan nilai tersimpan hanya di browser perangkat ini. Gunakan perangkat pribadi dosen dan ekspor rekap secara berkala.</p>
       <div class="card"><div class="row-between"><div class="row">
-        <label class="btn">⬆️ Impor portofolio mahasiswa<input type="file" accept=".json,application/json" multiple data-change="dosen-import" class="sr-only"></label>
-        <button type="button" class="btn btn-secondary" data-action="dosen-csv" ${list.length ? "" : "disabled"}>⬇️ Ekspor rekap (CSV)</button></div>
+        <label class="btn">Impor portofolio mahasiswa<input type="file" accept=".json,application/json" multiple data-change="dosen-import" class="sr-only"></label>
+        <button type="button" class="btn btn-secondary" data-action="dosen-csv" ${list.length ? "" : "disabled"}>Ekspor rekap (CSV)</button></div>
         <span class="small muted">Nilai akhir = ${w.pbl * 100}% PBL + ${w.pjbl * 100}% PjBL + ${w.kuis * 100}% kuis terbaik</span></div></div>
       <div class="tabs" role="tablist" aria-label="Tampilan dosen" style="margin-top:20px">${[["mahasiswa", "Mahasiswa (" + list.length + ")"], ["analitik", "Analitik kelas"]]
         .map(([k, l]) => `<button type="button" role="tab" id="dview-${k}" aria-selected="${App.ui.dosenView === k}" aria-controls="dview-panel" data-action="dosen-view" data-view="${k}">${l}</button>`)
@@ -51,17 +51,19 @@
   };
 
   function rubricTable(kind, rubric, selected, nim) {
-    return `<div class="table-wrap"><table class="rubric"><thead><tr><th style="min-width:200px">Kriteria (bobot)</th>${rubric[0].levels.map((l) => `<th>${l.score} — ${esc(l.label)}</th>`).join("")}</tr></thead><tbody>${rubric
+    return `<div class="rubric">${rubric
       .map(
-        (c) => `<tr><td><strong>${esc(c.judul)}</strong> <span class="chip">×${c.weight}</span><br><span class="small muted">${esc(c.fokus)}</span></td>${c.levels
+        (c) => `<fieldset class="rubric-item"><legend><strong>${esc(c.judul)}</strong> <span class="chip">bobot ×${c.weight}</span></legend>
+        <p class="small muted">${esc(c.fokus)}</p>
+        <div class="levels">${c.levels
           .map((l) => {
             const id = `rb-${kind}-${c.id}-${l.score}`;
-            const sel = Number(selected[c.id]) === l.score && selected[c.id] !== undefined;
-            return `<td class="${sel ? "sel" : ""}"><label for="${id}"><input type="radio" id="${id}" name="${kind}-${c.id}" value="${l.score}" ${sel ? "checked" : ""} data-change="rubric" data-kind="${kind}" data-crit="${c.id}" data-nim="${esc(nim)}"> ${esc(l.descriptor)}</label></td>`;
+            const sel = selected[c.id] !== undefined && Number(selected[c.id]) === l.score;
+            return `<label for="${id}" class="level ${sel ? "sel" : ""}"><span class="level-head"><input type="radio" id="${id}" name="${kind}-${c.id}" value="${l.score}" ${sel ? "checked" : ""} data-change="rubric" data-kind="${kind}" data-crit="${c.id}" data-nim="${esc(nim)}"> <strong>${l.score}</strong> ${esc(l.label)}</span><span class="small">${esc(l.descriptor)}</span></label>`;
           })
-          .join("")}</tr>`
+          .join("")}</div></fieldset>`
       )
-      .join("")}</tbody></table></div>`;
+      .join("")}</div>`;
   }
 
   const TABS = { penilaian: "Penilaian", pbl: "Jawaban PBL", pjbl: "Proyek PjBL", modul: "Modul ajar", kuis: "Kuis & pre–post", observasi: "Observasi", refleksi: "Refleksi & sikap" };
@@ -76,18 +78,18 @@
     const tab = TABS[App.ui.dosenTab] ? App.ui.dosenTab : "penilaian";
     const fmt = (v) => (v === null ? "–" : v);
     let body;
+    const pblCheck = C.scoreRubric(D.RUBRIC_PBL, g.pbl);
+    const pjblCheck = C.scoreRubric(D.RUBRIC_PJBL, g.pjbl);
+    const side = `<dl class="figures figures-1">
+          <div><dt>Nilai PBL</dt><dd>${fmt(r.parts.pbl)}</dd><span class="small muted">${pblCheck.ok ? "Rubrik lengkap" : Object.keys(g.pbl).length + "/" + D.RUBRIC_PBL.length + " kriteria"}</span></div>
+          <div><dt>Nilai PjBL</dt><dd>${fmt(r.parts.pjbl)}</dd><span class="small muted">${pjblCheck.ok ? "Rubrik lengkap" : Object.keys(g.pjbl).length + "/" + D.RUBRIC_PJBL.length + " kriteria"}</span></div>
+        </dl>`;
     if (tab === "penilaian") {
-      const pblCheck = C.scoreRubric(D.RUBRIC_PBL, g.pbl);
-      const pjblCheck = C.scoreRubric(D.RUBRIC_PJBL, g.pjbl);
-      body = `<div class="grid grid-3">
-          <div class="card"><p class="muted small">Nilai PBL</p><p class="stat">${fmt(r.parts.pbl)}</p><p class="small muted">${pblCheck.ok ? "Rubrik lengkap" : Object.keys(g.pbl).length + "/" + D.RUBRIC_PBL.length + " kriteria"}</p></div>
-          <div class="card"><p class="muted small">Nilai PjBL</p><p class="stat">${fmt(r.parts.pjbl)}</p><p class="small muted">${pjblCheck.ok ? "Rubrik lengkap" : Object.keys(g.pjbl).length + "/" + D.RUBRIC_PJBL.length + " kriteria"}</p></div>
-          <div class="card"><p class="muted small">Nilai akhir</p><p class="stat">${fmt(r.akhir)} ${r.akhir !== null ? `<span class="chip ok">${r.huruf}</span>` : ""}</p><p class="small muted">Kuis terbaik: ${fmt(r.sum.quizBest)}</p></div></div>
-        <div class="alert alert-info small" style="margin-top:14px"><strong>Keterlaksanaan sintaks:</strong> PBL ${r.sum.pblDone}/${r.sum.pblTotal} tahap (${r.sum.casesComplete} kasus tuntas) · PjBL ${r.sum.pjblDone}/6 tahap. Sistem hanya mencatat kelengkapan proses; mutu dinilai dosen melalui rubrik.</div>
+      body = `<p class="small muted">Sistem hanya mencatat kelengkapan proses; mutu dinilai dosen melalui rubrik. Pilih satu level pada setiap kriteria—nilai di panel kiri diperbarui otomatis.</p>
         <h3 style="margin-top:16px">Rubrik PBL</h3>${rubricTable("pbl", D.RUBRIC_PBL, g.pbl, nim)}
         <h3 style="margin-top:16px">Rubrik PjBL</h3>${rubricTable("pjbl", D.RUBRIC_PJBL, g.pjbl, nim)}
         <form data-handler="dosen-catatan" data-nim="${esc(nim)}" style="margin-top:16px">${App.textarea("catatan", "Catatan/umpan balik untuk mahasiswa", g.catatan, { rows: 4, readonly: false })}
-        <div class="row"><button class="btn" type="submit">Simpan catatan</button><button type="button" class="btn btn-secondary" data-action="dosen-feedback" data-nim="${esc(nim)}">⬇️ Ekspor umpan balik (.json)</button></div></form>`;
+        <div class="row"><button class="btn" type="submit">Simpan catatan</button><button type="button" class="btn btn-secondary" data-action="dosen-feedback" data-nim="${esc(nim)}">Ekspor umpan balik (.json)</button></div></form>`;
     } else if (tab === "pbl") body = App.viewPbl(s);
     else if (tab === "pjbl") body = App.viewPjbl(s);
     else if (tab === "kuis") body = App.viewPrePost(s) + `<h3 style="margin-top:16px">Kuis latihan</h3>` + App.viewQuiz(s);
@@ -96,10 +98,26 @@
     else body = App.viewRefleksi(s);
     return `<p class="breadcrumb"><a href="#/dosen">Mode Dosen</a> / ${esc(p.nama)}</p>
       <div class="page-head"><h1>${esc(p.nama || "(tanpa nama)")}</h1><p>NIM ${esc(nim)}${p.kelas ? " · " + esc(p.kelas) : ""}${p.prodi ? " · " + esc(p.prodi) : ""} · Diekspor ${C.formatDate(stu.exportedAt)} · Diimpor ${C.formatDate(stu.importedAt)}</p></div>
-      <div class="tabs" role="tablist" aria-label="Bagian penilaian">${Object.entries(TABS)
-        .map(([k, l]) => `<button type="button" role="tab" id="dtab-${k}" aria-selected="${k === tab}" aria-controls="dosen-panel" data-action="dosen-tab" data-tab="${k}">${l}</button>`)
-        .join("")}</div>
-      <section class="card stack" id="dosen-panel" role="tabpanel" aria-labelledby="dtab-${tab}">${body}</section>`;
+      <div class="desk desk-narrow-side">
+        <aside class="desk-side"><section class="panel" aria-label="Ringkasan nilai">
+          <p class="kicker">Nilai akhir</p>
+          <p class="big-score" id="final-score">${r.akhir === null ? "–" : `<span data-count="${r.akhir}" data-digits="${Number.isInteger(r.akhir) ? 0 : 2}">${r.akhir}</span>`}${r.akhir !== null ? ` <span class="grade">${r.huruf}</span>` : ""}</p>
+          <p class="small muted">${D.FINAL_WEIGHTS.pbl * 100}% PBL + ${D.FINAL_WEIGHTS.pjbl * 100}% PjBL + ${D.FINAL_WEIGHTS.kuis * 100}% kuis terbaik</p>
+          ${side}
+          <dl class="facts">
+            <div><dt>Kuis terbaik</dt><dd>${fmt(r.sum.quizBest)}</dd></div>
+            <div><dt>Pre → post</dt><dd>${fmt(r.sum.pre)} → ${fmt(r.sum.post)}${r.sum.gain !== null ? ` · N-gain ${r.sum.gain.toFixed(2)}` : ""}</dd></div>
+            <div><dt>Sintaks PBL</dt><dd>${r.sum.pblDone}/${r.sum.pblTotal} · ${r.sum.casesComplete} kasus tuntas</dd></div>
+            <div><dt>Sintaks PjBL</dt><dd>${r.sum.pjblDone}/6</dd></div>
+          </dl>
+        </section></aside>
+        <div class="desk-main">
+          <div class="tabs" role="tablist" aria-label="Bagian penilaian">${Object.entries(TABS)
+            .map(([k, l]) => `<button type="button" role="tab" id="dtab-${k}" aria-selected="${k === tab}" aria-controls="dosen-panel" data-action="dosen-tab" data-tab="${k}">${l}</button>`)
+            .join("")}</div>
+          <section class="card stack" id="dosen-panel" role="tabpanel" aria-labelledby="dtab-${tab}">${body}</section>
+        </div>
+      </div>`;
   }
 
   App.actions["dosen-tab"] = (el) => {

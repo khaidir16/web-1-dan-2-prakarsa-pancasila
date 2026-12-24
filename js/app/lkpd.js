@@ -155,7 +155,7 @@ th,td{border:1px solid #000;padding:6px 8px;vertical-align:top}.ident{width:auto
         ${sel}
         <div class="field"><span style="font-weight:600">Isi</span><label class="check"><input type="checkbox" data-change="lkpd" data-key="filled" ${l.filled ? "checked" : ""}><span>Isi dengan jawaban saya</span></label></div>
       </div>
-      <div class="row"><button type="button" class="btn" data-action="lkpd-print">🖨️ Cetak / simpan PDF</button><button type="button" class="btn btn-secondary" data-action="lkpd-doc">⬇️ Unduh .doc (Word)</button></div></div>
+      <div class="row"><button type="button" class="btn" data-action="lkpd-print">Cetak / simpan PDF</button><button type="button" class="btn btn-secondary" data-action="lkpd-doc">Unduh .doc (Word)</button></div></div>
       <h2 style="margin-top:20px">Pratinjau</h2><div class="lkpd-preview" id="lkpd-preview">${App.lkpdHTML()}</div>`;
   };
 

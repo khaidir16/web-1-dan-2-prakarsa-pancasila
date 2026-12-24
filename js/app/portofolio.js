@@ -37,7 +37,7 @@
         ${(p.jadwal || []).length ? `<h4>3. Jadwal</h4><div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Tanggal</th><th>PJ</th></tr></thead><tbody>${p.jadwal.map((r) => `<tr><td>${esc(r.kegiatan)}</td><td>${esc(r.tanggal)}</td><td>${esc(r.pj)}</td></tr>`).join("")}</tbody></table></div>` : ""}
         <h4>4. Monitoring</h4><p class="small">Checklist ${m.checked}/${m.total} · Jurnal ${(p.jurnal || []).length} entri</p>
         ${(p.jurnal || []).length ? `<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Sila</th><th>Kendala → solusi</th></tr></thead><tbody>${p.jurnal.map((j) => `<tr><td>${esc(j.tanggal)}</td><td class="pre">${esc(j.kegiatan)}</td><td>${App.silaChips(j.sila)}</td><td class="pre">${esc(j.kendala || "-")}${j.solusi ? " → " + esc(j.solusi) : ""}</td></tr>`).join("")}</tbody></table></div>` : ""}
-        ${p.s5 ? `<h4>5. Uji hasil</h4>${block("Deskripsi produk", p.s5.deskripsi)}<ul class="small">${pr.indikator.map((t, i) => `<li>${(p.s5.indikator || []).includes(i) ? "✅" : "⬜"} ${esc(t)}</li>`).join("")}</ul>${p.s5.tautan && /^https?:\/\//i.test(p.s5.tautan) ? `<p class="small"><a href="${esc(p.s5.tautan)}" target="_blank" rel="noopener noreferrer">Buka dokumentasi ↗</a></p>` : ""}` : ""}
+        ${p.s5 ? `<h4>5. Uji hasil</h4>${block("Deskripsi produk", p.s5.deskripsi)}<ul class="small">${pr.indikator.map((t, i) => `<li><span class="tick ${(p.s5.indikator || []).includes(i) ? "on" : ""}" aria-hidden="true"></span> ${esc(t)}</li>`).join("")}</ul>${p.s5.tautan && /^https?:\/\//i.test(p.s5.tautan) ? `<p class="small"><a href="${esc(p.s5.tautan)}" target="_blank" rel="noopener noreferrer">Buka dokumentasi ↗</a></p>` : ""}` : ""}
         ${p.s6 ? `<h4>6. Evaluasi pengalaman</h4>${block("Yang berjalan baik", p.s6.berhasil)}${block("Perlu diperbaiki", p.s6.perbaikan)}${block("Nilai Pancasila yang dirasakan", p.s6.nilai)}` : ""}
       </details>`;
     });
@@ -79,8 +79,8 @@
             ? `<p><strong>${esc(p.nama)}</strong><br>NIM ${esc(p.nim)}${p.kelas ? " · " + esc(p.kelas) : ""}${p.prodi ? " · " + esc(p.prodi) : ""}</p>`
             : `<p class="alert alert-warn">Identitas belum diisi. Lengkapi di <a href="#/pengaturan">Pengaturan</a> sebelum mengekspor.</p>`
         }
-          <div class="row"><button type="button" class="btn" data-action="export-portfolio">⬇️ Ekspor portofolio</button>
-          <label class="btn btn-secondary">⬆️ Impor umpan balik dosen<input type="file" accept=".json,application/json" data-change="import-feedback" class="sr-only"></label></div>
+          <div class="row"><button type="button" class="btn" data-action="export-portfolio">Ekspor portofolio</button>
+          <label class="btn btn-secondary">Impor umpan balik dosen<input type="file" accept=".json,application/json" data-change="import-feedback" class="sr-only"></label></div>
           <details style="margin-top:14px"><summary>Cadangan & pemulihan</summary>
             <p class="small">Berkas portofolio juga berfungsi sebagai cadangan. Impor untuk memulihkan data di perangkat lain.</p>
             <div class="row"><label class="btn btn-ghost btn-sm">Pulihkan dari berkas<input type="file" accept=".json,application/json" data-change="import-portfolio" class="sr-only"></label>

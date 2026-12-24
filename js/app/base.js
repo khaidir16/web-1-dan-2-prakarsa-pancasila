@@ -160,9 +160,9 @@
       .map((s, i) => {
         const a = access[i];
         const cls = [a.done ? "done" : "", current === s.n ? "current" : ""].join(" ");
-        return `<li><button type="button" class="${cls}" data-action="${action}" data-id="${esc(id)}" data-stage="${s.n}" ${a.available ? "" : "disabled"} ${
+        return `<li><button type="button" class="${cls}" title="${esc(s.nama)}" data-action="${action}" data-id="${esc(id)}" data-stage="${s.n}" ${a.available ? "" : "disabled"} ${
           current === s.n ? 'aria-current="step"' : ""
-        }><span class="num" aria-hidden="true">${a.done ? "✓" : s.n}</span><span>${esc(s.nama)}${a.available ? "" : ' <span aria-hidden="true">🔒</span><span class="sr-only">(terkunci)</span>'}${
+        }><span class="num" aria-hidden="true">${a.done ? "✓" : s.n}</span><span>${esc(s.pendek || s.nama)}${a.available ? "" : '<span class="sr-only"> (terkunci)</span>'}${
           a.done ? '<span class="sr-only">(selesai)</span>' : ""
         }</span></button></li>`;
       })
@@ -178,7 +178,7 @@
     return `<p class="muted small">${model} · Tahap ${n} dari ${total}</p><h2 id="stage-title" tabindex="-1">${esc(s.nama)}</h2>
       <div class="alert alert-info small"><strong>Peran guru:</strong> ${esc(s.guru)}<br><strong>Aktivitas siswa:</strong> ${esc(s.siswa)}</div>`;
   };
-  App.speakBtn = (targetId) => `<button type="button" class="btn btn-ghost btn-sm" data-action="speak" data-target="${targetId}" aria-pressed="false">🔊 Bacakan</button>`;
+  App.speakBtn = (targetId) => `<button type="button" class="btn btn-ghost btn-sm" data-action="speak" data-target="${targetId}" aria-pressed="false">Bacakan</button>`;
 
   // ---------- Notifikasi & unduhan ----------
   let toastTimer = null;
@@ -224,7 +224,7 @@
   function resetSpeakBtn() {
     if (speakingBtn) {
       speakingBtn.setAttribute("aria-pressed", "false");
-      speakingBtn.textContent = "🔊 Bacakan";
+      speakingBtn.textContent = "Bacakan";
     }
     speakingBtn = null;
   }
@@ -253,7 +253,7 @@
     });
     speakingBtn = btn;
     btn.setAttribute("aria-pressed", "true");
-    btn.textContent = "⏹ Hentikan";
+    btn.textContent = "Hentikan";
   };
   App.stopSpeaking = function () {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();

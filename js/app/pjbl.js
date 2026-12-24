@@ -29,25 +29,41 @@
     App.ui.pjblStage[active.id] = cur;
     const src = p.sourceCase && D.CASES.find((c) => c.id === p.sourceCase);
     const panel = [null, s1, s2, s3, s4, s5, s6][cur](active, p);
+    const done = C.countDone(App.projDone(p), 6);
     return `<p class="breadcrumb"><a href="#/pjbl" data-action="pjbl-change">Proyek PjBL</a> / ${esc(active.judul)}</p>
-      <div class="page-head row-between"><div><h1>${esc(active.judul)}</h1><p>${esc(active.ringkas)}</p>
-        <p class="row">${App.silaChips(active.sila)}${src ? `<span class="chip info">Berangkat dari kasus: ${esc(src.judul)}</span>` : ""}</p></div>
-        <button type="button" class="btn btn-ghost" data-action="pjbl-change">Ganti proyek</button></div>
-      ${App.stepper(D.PJBL_SYNTAX, access, cur, "pjbl-stage", active.id)}
-      <section class="card gold" aria-labelledby="stage-title">${App.stageIntro(D.PJBL_SYNTAX, cur, 6, "PjBL")}${panel}</section>`;
+      <div class="page-head"><h1>${esc(active.judul)}</h1><p>${esc(active.ringkas)}</p></div>
+      <div class="desk desk-narrow-side">
+        <aside class="desk-side">
+          <section class="panel">
+            <dl class="facts">
+              <div><dt>Produk</dt><dd>${esc(active.produk)}</dd></div>
+              <div><dt>Nilai Pancasila</dt><dd>${App.silaChips(active.sila)}</dd></div>
+              ${src ? `<div><dt>Berangkat dari kasus</dt><dd><a href="#/pbl/${src.id}">${esc(src.judul)}</a></dd></div>` : ""}
+              <div><dt>Progres</dt><dd>${done} dari 6 sintaks</dd></div>
+            </dl>
+            ${App.stepper(D.PJBL_SYNTAX, access, cur, "pjbl-stage", active.id)}
+            <button type="button" class="btn btn-ghost btn-sm" data-action="pjbl-change">Ganti proyek</button>
+          </section>
+        </aside>
+        <div class="desk-main">
+          <section class="card gold" aria-labelledby="stage-title">${App.stageIntro(D.PJBL_SYNTAX, cur, 6, "PjBL")}${panel}</section>
+        </div>
+      </div>`;
   };
 
   function chooser() {
-    const cards = D.PROJECTS.map((pr) => {
+    const rows = D.PROJECTS.map((pr, i) => {
       const done = C.countDone(App.projDone(App.state.pjbl.projects[pr.id]), 6);
-      return `<div class="card gold"><h3>${esc(pr.judul)}</h3><p class="small muted">${esc(pr.ringkas)}</p>
-        <p class="small"><strong>Produk:</strong> ${esc(pr.produk)}</p><p>${App.silaChips(pr.sila)}</p>
-        <p class="small muted">${done}/6 tahap</p>${App.progressBar(done, 6, "Progres " + pr.judul)}
-        <p style="margin-top:12px"><button type="button" class="btn" data-action="pjbl-pick" data-id="${pr.id}">${done ? "Lanjutkan" : "Pilih proyek"}</button></p></div>`;
+      return `<li><div class="index-row">
+        <span class="index-no">${String(i + 1).padStart(2, "0")}</span>
+        <span class="index-body"><strong>${esc(pr.judul)}</strong><span class="muted">${esc(pr.ringkas)}</span>
+          <span class="index-tags">Produk: ${esc(pr.produk)} · ${App.silaChips(pr.sila)}</span></span>
+        <span class="index-status"><span class="segs" role="img" aria-label="${done} dari 6 sintaks">${[1, 2, 3, 4, 5, 6].map((n) => `<i style="--k:${n}" class="${n <= done ? "on" : ""}"></i>`).join("")}</span>
+          <button type="button" class="btn btn-sm ${done ? "" : "btn-ghost"}" data-action="pjbl-pick" data-id="${pr.id}">${done ? "Lanjutkan" : "Pilih proyek"}</button></span></div></li>`;
     }).join("");
     return `<div class="page-head"><h1>Proyek PjBL</h1><p>Pilih proyek gotong royong. Proyek idealnya berangkat dari solusi kasus PBL—gunakan tombol “Jadikan proyek PjBL” pada tahap 4 studi kasus.</p></div>
-      <p class="alert alert-info small"><strong>Untuk mahasiswa PGSD:</strong> jalankan proyek bersama kelompok sebagai simulasi kelas SD; isi jurnal seperti yang akan dilakukan siswa, lalu gunakan LKPD PjBL saat praktik mengajar.</p>
-      <div class="grid grid-2">${cards}</div>`;
+      <p class="note">Jalankan proyek bersama kelompok sebagai simulasi kelas SD; isi jurnal seperti yang akan dilakukan siswa, lalu gunakan LKPD PjBL saat praktik mengajar.</p>
+      <ol class="index-list">${rows}</ol>`;
   }
 
   function nextBtn(id, n) {
@@ -158,7 +174,7 @@
   // ---------- Aksi & handler ----------
   function goStage(id, n) {
     App.ui.pjblStage[id] = n;
-    App.render({ focusSel: "#stage-title" });
+    App.render({ focusSel: "#stage-title", swap: ".desk-main > .card" });
   }
   function finish(form, key, data, msg) {
     const p = projState(form.dataset.id);

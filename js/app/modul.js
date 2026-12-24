@@ -51,9 +51,9 @@
       <div class="grid grid-2">
         <section class="card"><h2>Kelengkapan komponen</h2><p class="small muted">${comp.done}/${comp.total} komponen${m.savedAt ? " · disimpan " + App.C.formatDate(m.savedAt) : " · belum disimpan"}</p>
           ${App.progressBar(comp.done, comp.total, "Kelengkapan modul")}
-          <ul class="small" style="list-style:none;padding-left:0;margin-top:10px">${comp.checks.map((c) => `<li>${c.ok ? "✅" : "⬜"} ${esc(c.label)}</li>`).join("")}</ul></section>
+          <ul class="small" style="list-style:none;padding-left:0;margin-top:10px">${comp.checks.map((c) => `<li><span class="tick ${c.ok ? "on" : ""}" aria-hidden="true"></span><span class="sr-only">${c.ok ? "Lengkap:" : "Belum:"}</span> ${esc(c.label)}</li>`).join("")}</ul></section>
         <section class="card"><h2>Ekspor</h2><p class="small muted">Dokumen memuat modul ajar lengkap beserta lampiran LKPD PBL, LKPD PjBL, dan rubrik penilaian proyek. Isian disimpan otomatis sebelum diekspor.</p>
-          <div class="row"><button type="button" class="btn" data-action="modul-doc">⬇️ Unduh .doc (Word)</button><button type="button" class="btn btn-secondary" data-action="modul-print">🖨️ Cetak / PDF</button></div></section>
+          <div class="row"><button type="button" class="btn" data-action="modul-doc">Unduh .doc (Word)</button><button type="button" class="btn btn-secondary" data-action="modul-print">Cetak / PDF</button></div></section>
       </div>
       <form class="card" data-handler="modul" data-form="${FK}" id="modul-form" style="margin-top:16px">
         <h2>A. Informasi umum</h2>
@@ -68,7 +68,7 @@
         ${ta("alokasi", "Alokasi waktu", { rows: 2 })}
         <fieldset><legend>Dimensi Profil Pelajar Pancasila yang dikembangkan</legend>${D.DIMENSIONS.map((d) => `<label class="check"><input type="checkbox" name="profil" value="${d.id}" ${profil.has(d.id) ? "checked" : ""}><span>${esc(d.label)}</span></label>`).join("")}</fieldset>
         ${ta("sarana", "Sarana dan prasarana", { rows: 2 })}
-        <div class="row" style="margin-bottom:14px"><button type="button" class="btn btn-secondary" data-action="modul-auto">✨ Isi otomatis dari kasus & proyek terpilih</button></div>
+        <div class="row" style="margin-bottom:14px"><button type="button" class="btn btn-secondary" data-action="modul-auto">Isi otomatis dari kasus & proyek terpilih</button></div>
         <h2>B. Komponen inti</h2>
         <p class="small"><strong>Capaian pembelajaran (Fase ${faseOf(kelas)}):</strong> ${esc(cpOf(kelas))}</p>
         ${ta("tujuan", "Tujuan pembelajaran (satu per baris)", { required: true, rows: 4 })}

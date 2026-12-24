@@ -13,46 +13,47 @@
   </head>
   <body>
     <a class="skip-link" href="#app">Langsung ke isi</a>
-    <header class="site-header">
-      <div class="header-inner">
-        <a class="brand" href="#/beranda" aria-label="PRAKARSA Pancasila, ke beranda">
-          <img src="assets/logo.svg" alt="" width="36" height="36" />
-          <span><strong>PRAKARSA</strong><small>PBL · PjBL Pancasila</small></span>
-        </a>
-        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-action="toggle-nav">Menu</button>
-        <nav id="main-nav" class="main-nav" aria-label="Navigasi utama">
-          <a href="#/beranda" data-nav="beranda">Beranda</a>
-          <a href="#/materi" data-nav="materi">Materi</a>
-          <a href="#/pbl" data-nav="pbl">Kasus PBL</a>
-          <a href="#/pjbl" data-nav="pjbl">Proyek PjBL</a>
-          <a href="#/kuis" data-nav="kuis">Kuis</a>
-          <a href="#/refleksi" data-nav="refleksi">Refleksi</a>
-          <a href="#/modul" data-nav="modul">Modul Ajar</a>
-          <a href="#/lkpd" data-nav="lkpd">LKPD</a>
-          <a href="#/observasi" data-nav="observasi">Observasi</a>
-          <a href="#/portofolio" data-nav="portofolio">Portofolio</a>
-          <a href="#/dosen" data-nav="dosen" class="nav-dosen">Dosen</a>
-          <a href="#/pengaturan" data-nav="pengaturan" aria-label="Pengaturan">⚙</a>
-        </nav>
-      </div>
-    </header>
-
-    <main id="app" class="container" tabindex="-1">
-      <noscript><p class="alert alert-warn">Aktifkan JavaScript untuk memakai PRAKARSA.</p></noscript>
-    </main>
-
-    <footer class="site-footer">
-      <div class="footer-inner">
-        <div class="footer-brand">
-          <img src="assets/logo.svg" alt="" width="40" height="40" />
-          <div><strong>PRAKARSA</strong><p>Praktik Pembelajaran Berbasis Masalah &amp; Proyek Pendidikan Pancasila untuk mahasiswa PGSD.</p></div>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <a class="brand" href="#/beranda" aria-label="PRAKARSA Pancasila, ke beranda">
+            <img src="assets/logo.svg" alt="" width="34" height="34" />
+            <span><strong>PRAKARSA</strong><small>Laboratorium PBL · PjBL</small></span>
+          </a>
+          <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-action="toggle-nav">Menu</button>
         </div>
-        <nav class="footer-links" aria-label="Tautan cepat">
-          <a href="#/materi">Materi</a><a href="#/pbl">Kasus PBL</a><a href="#/pjbl">Proyek PjBL</a><a href="#/modul">Modul Ajar</a><a href="#/dosen">Mode Dosen</a>
+        <nav id="main-nav" class="main-nav" aria-label="Navigasi utama">
+            <p class="nav-group">Mulai</p>
+            <a href="#/beranda" data-nav="beranda"><span>Beranda</span></a>
+            <a href="#/materi" data-nav="materi"><span>Materi</span></a>
+            <p class="nav-group">Praktik</p>
+            <a href="#/pbl" data-nav="pbl"><span>Kasus PBL</span><span class="nav-meta" data-meta="pbl"></span></a>
+            <a href="#/pjbl" data-nav="pjbl"><span>Proyek PjBL</span><span class="nav-meta" data-meta="pjbl"></span></a>
+            <p class="nav-group">Evaluasi</p>
+            <a href="#/kuis" data-nav="kuis"><span>Kuis &amp; pre–post</span><span class="nav-meta" data-meta="kuis"></span></a>
+            <a href="#/refleksi" data-nav="refleksi"><span>Refleksi &amp; sikap</span><span class="nav-meta" data-meta="refleksi"></span></a>
+            <p class="nav-group">Perangkat ajar</p>
+            <a href="#/modul" data-nav="modul"><span>Modul ajar</span><span class="nav-meta" data-meta="modul"></span></a>
+            <a href="#/lkpd" data-nav="lkpd"><span>LKPD</span></a>
+            <a href="#/observasi" data-nav="observasi"><span>Observasi</span><span class="nav-meta" data-meta="observasi"></span></a>
+            <p class="nav-group">Hasil</p>
+            <a href="#/portofolio" data-nav="portofolio"><span>Portofolio</span></a>
+            <a href="#/dosen" data-nav="dosen"><span>Mode dosen</span><span class="nav-meta" data-meta="dosen"></span></a>
+            <a href="#/pengaturan" data-nav="pengaturan"><span>Pengaturan</span></a>
+          <div class="sidebar-user" id="sidebar-user"></div>
         </nav>
-        <p class="footer-note">Data tersimpan di browser perangkat ini dan tetap tersedia saat offline. Cadangkan melalui menu Portofolio.</p>
+      </aside>
+
+      <div class="main-col">
+        <main id="app" class="container" tabindex="-1">
+          <noscript><p class="alert alert-warn">Aktifkan JavaScript untuk memakai PRAKARSA.</p></noscript>
+        </main>
+        <footer class="site-footer">
+          <p><strong>PRAKARSA</strong> — Praktik Pembelajaran Berbasis Masalah &amp; Proyek Pendidikan Pancasila untuk mahasiswa PGSD.</p>
+          <p>Data tersimpan di browser perangkat ini dan tetap tersedia saat offline. Cadangkan melalui <a href="#/portofolio">Portofolio</a>.</p>
+        </footer>
       </div>
-    </footer>
+    </div>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <div id="print-area" aria-hidden="true"></div>
