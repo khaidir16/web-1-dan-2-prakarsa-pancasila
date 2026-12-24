@@ -24,6 +24,7 @@
     }).join("");
     return `<div class="page-head"><h1>Studi Kasus PBL</h1>
       <p>Pilih kasus konflik kecil di kelas. Setiap kasus diselesaikan melalui lima sintaks PBL secara berurutan—tahap berikutnya terbuka setelah tahap sebelumnya selesai.</p></div>
+      <p class="alert alert-info small"><strong>Untuk mahasiswa PGSD:</strong> kerjakan kasus sebagai siswa SD, sambil memperhatikan kotak “Peran guru” di setiap tahap—itulah yang akan Anda fasilitasi saat mengajar.</p>
       <div class="grid grid-2">${cards}</div>`;
   };
 

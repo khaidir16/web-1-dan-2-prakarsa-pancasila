@@ -47,16 +47,25 @@
       .join("");
     return `
       <section class="hero">
-        <p class="small" style="letter-spacing:.08em;text-transform:uppercase;opacity:.9">Pendidikan Pancasila SD · Model Terpadu</p>
+        <p class="small" style="letter-spacing:.08em;text-transform:uppercase;opacity:.9">Untuk mahasiswa PGSD · Mata kuliah Pembelajaran Pendidikan Pancasila SD</p>
         <h1>Laboratorium PBL &amp; PjBL Terpadu</h1>
-        <p>Pelajari dan praktikkan <strong>Problem-Based Learning</strong> untuk melatih berpikir kritis dan pemecahan masalah,
-        lalu wujudkan solusinya melalui <strong>Project-Based Learning</strong> untuk menguatkan karakter dan Profil Pelajar Pancasila.</p>
+        <p>Sebagai calon guru SD, Anda mempraktikkan <strong>Problem-Based Learning</strong> untuk melatih berpikir kritis dan pemecahan masalah,
+        lalu <strong>Project-Based Learning</strong> untuk menguatkan karakter dan Profil Pelajar Pancasila—sebelum menerapkannya di kelas SD.</p>
         <div class="row">
           <a class="btn btn-secondary" href="#/pbl">Mulai studi kasus</a>
           <a class="btn btn-ghost" style="color:#fff;border-color:#fff" href="#/materi">Pelajari materi</a>
         </div>
       </section>
       ${p.nama && p.nim ? `<p class="alert alert-ok">Selamat datang, <strong>${esc(p.nama)}</strong> (${esc(p.nim)}). <a href="#/pengaturan">Ubah identitas</a></p>` : App.profileForm("Mulai dengan mengisi identitas")}
+      <section class="card gold" aria-labelledby="peran-title" style="margin-top:28px">
+        <h2 id="peran-title">Cara memakai laboratorium ini</h2>
+        <ol>
+          <li><strong>Alami sebagai siswa.</strong> Kerjakan kasus dan proyek dari sudut pandang siswa SD agar Anda merasakan setiap sintaks.</li>
+          <li><strong>Amati sebagai guru.</strong> Setiap tahap menampilkan peran guru dan aktivitas siswa yang harus Anda fasilitasi kelak.</li>
+          <li><strong>Siapkan perangkat ajar.</strong> Cetak atau unduh LKPD untuk praktik mengajar (microteaching/PPL).</li>
+          <li><strong>Refleksi dan dinilai dosen.</strong> Isi refleksi, ekspor portofolio, lalu terima umpan balik dosen.</li>
+        </ol>
+      </section>
       <section class="stack" aria-labelledby="alur-title">
         <h2 id="alur-title">Alur pembelajaran terpadu</h2>
         <div class="flow">${flow}</div>

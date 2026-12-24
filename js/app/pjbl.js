@@ -46,6 +46,7 @@
         <p style="margin-top:12px"><button type="button" class="btn" data-action="pjbl-pick" data-id="${pr.id}">${done ? "Lanjutkan" : "Pilih proyek"}</button></p></div>`;
     }).join("");
     return `<div class="page-head"><h1>Proyek PjBL</h1><p>Pilih proyek gotong royong. Proyek idealnya berangkat dari solusi kasus PBL—gunakan tombol “Jadikan proyek PjBL” pada tahap 4 studi kasus.</p></div>
+      <p class="alert alert-info small"><strong>Untuk mahasiswa PGSD:</strong> jalankan proyek bersama kelompok sebagai simulasi kelas SD; isi jurnal seperti yang akan dilakukan siswa, lalu gunakan LKPD PjBL saat praktik mengajar.</p>
       <div class="grid grid-2">${cards}</div>`;
   }
 

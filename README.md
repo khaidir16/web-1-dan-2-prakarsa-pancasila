@@ -1,6 +1,6 @@
 # PRAKARSA Pancasila — PBL & PjBL Terpadu
 
-Website laboratorium pembelajaran **Problem-Based Learning (PBL)** dan **Project-Based Learning (PjBL)** terpadu untuk mata kuliah/praktik Pendidikan Pancasila SD. Pengguna: **mahasiswa** (calon guru SD) dan **dosen**.
+Website laboratorium pembelajaran **Problem-Based Learning (PBL)** dan **Project-Based Learning (PjBL)** terpadu untuk mata kuliah/praktik Pendidikan Pancasila SD. Pengguna: **mahasiswa PGSD** (calon guru SD) dan **dosen** pada mata kuliah Pembelajaran Pendidikan Pancasila SD. Mahasiswa mengalami setiap sintaks dari sudut pandang siswa sambil mempelajari peran guru, lalu memakai LKPD untuk praktik mengajar.
 
 | Model | Cocok untuk | Contoh materi di website |
 |---|---|---|
