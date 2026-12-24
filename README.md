@@ -37,6 +37,10 @@ Semua data tersimpan di **localStorage** browser. Tidak ada server, akun, atau A
 
 Gagasan ditulis ulang dalam JavaScript murni; tidak ada kode framework yang disalin.
 
+## Desain
+
+Tipografi memakai **Plus Jakarta Sans** (SIL Open Font License 1.1, lihat `assets/fonts/OFL.txt`) yang disimpan lokal agar tetap tampil saat offline. Palet merah–emas bertema Pancasila, dengan mode kontras tinggi dan pengurangan animasi.
+
 ## Menjalankan
 
 Tanpa build. Buka `index.html` langsung di browser, atau jalankan server statis:

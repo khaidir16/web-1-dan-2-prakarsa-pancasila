@@ -29,61 +29,95 @@
     App.render();
   };
 
+  App.secHead = (eyebrow, title, id, lead) =>
+    `<div class="sec-head"><span class="eyebrow">${esc(eyebrow)}</span><h2 id="${id}">${esc(title)}</h2>${lead ? `<p class="muted">${esc(lead)}</p>` : ""}</div>`;
+  App.ring = (value, total, label, color) => {
+    const pct = total ? Math.round((value / total) * 100) : 0;
+    return `<div class="ring ${color || ""}" style="--p:${pct}" role="img" aria-label="${esc(label)}: ${pct}%"><span>${pct}%</span></div>`;
+  };
+
+  /** Langkah berikutnya yang paling masuk akal berdasarkan progres mahasiswa. */
+  function nextStep(st, s) {
+    const open = D.CASES.find((c) => C.countDone(App.caseDone(st.pbl[c.id]), 5) < 5) || D.CASES[0];
+    if (!st.prepost.pre) return ["#/kuis", "Kerjakan pretest", "Ukur pemahaman awal sebelum mulai."];
+    if (s.casesComplete < 1) return ["#/pbl/" + open.id, "Lanjutkan studi kasus", `“${open.judul}” menunggu Anda.`];
+    if (s.pjblDone < 6) return ["#/pjbl", "Lanjutkan proyek PjBL", `${s.pjblDone}/6 tahap proyek selesai.`];
+    if (!st.prepost.post) return ["#/kuis", "Kerjakan posttest", "Lihat peningkatan Anda dengan N-gain."];
+    if (!st.modul.savedAt) return ["#/modul", "Susun modul ajar", "Siapkan perangkat untuk praktik mengajar."];
+    if (s.refFilled < D.REFLECTION.length) return ["#/refleksi", "Lengkapi refleksi", `${s.refFilled}/${D.REFLECTION.length} pertanyaan terisi.`];
+    return ["#/portofolio", "Ekspor portofolio", "Kirim hasil kerja Anda ke dosen."];
+  }
+
+  const FEATURES = [
+    ["#/materi", "📘", "c1", "Materi", "Konsep, sintaks, dan integrasi PBL–PjBL beserta nilai Pancasila."],
+    ["#/pbl", "🧩", "c2", "Studi Kasus PBL", `${D.CASES.length} kasus konflik kelas dengan umpan balik setiap pilihan solusi.`],
+    ["#/pjbl", "🤝", "c3", "Proyek PjBL", "Proyek gotong royong dengan jadwal, checklist, dan jurnal."],
+    ["#/kuis", "📝", "c4", "Kuis & Pre–Post", `${D.QUIZ.length} soal berpembahasan, pretest–posttest, dan N-gain.`],
+    ["#/refleksi", "💭", "c5", "Refleksi & Sikap", "Refleksi terstruktur, penilaian diri, dan antarteman."],
+    ["#/modul", "🗂️", "c1", "Modul Ajar", "Isi otomatis, unduh .doc lengkap dengan lampiran."],
+    ["#/lkpd", "🖨️", "c2", "LKPD", "LKPD PBL dan PjBL siap cetak untuk siswa SD."],
+    ["#/observasi", "👀", "c3", "Observasi", "Lembar keterlaksanaan sintaks saat microteaching."],
+    ["#/portofolio", "📂", "c4", "Portofolio", "Ringkasan progres, ekspor ke dosen, impor umpan balik."],
+    ["#/dosen", "🎓", "c5", "Mode Dosen", "Rubrik berbobot, analitik kelas, dan rekap CSV."],
+  ];
+
+  const STEPS = [
+    ["🧒", "Alami sebagai siswa", "Kerjakan kasus dan proyek dari sudut pandang siswa SD agar Anda merasakan setiap sintaks."],
+    ["🧑‍🏫", "Amati sebagai guru", "Setiap tahap menampilkan peran guru dan aktivitas siswa yang kelak Anda fasilitasi."],
+    ["🗂️", "Siapkan perangkat ajar", "Susun modul ajar dan LKPD untuk microteaching/PPL, lalu minta teman mengisi lembar observasi."],
+    ["🎓", "Refleksi & dinilai dosen", "Isi refleksi, ekspor portofolio, lalu terima umpan balik dosen."],
+  ];
+
   App.pages.beranda = function () {
-    const s = App.summary(App.state);
-    const p = App.state.profile;
-    const flow = D.INTEGRATION_FLOW.map((f) => `<div class="flow-step"><strong>${esc(f.label)}</strong><span class="small">${esc(f.detail)}</span></div>`).join("");
-    const cards = [
-      ["#/materi", "📘 Materi", "Konsep, sintaks, dan alur integrasi PBL–PjBL beserta nilai Pancasila."],
-      ["#/pbl", "🧩 Studi Kasus PBL", `${D.CASES.length} kasus konflik kelas dengan pilihan solusi dan umpan balik.`],
-      ["#/pjbl", "🤝 Proyek PjBL", "Proyek gotong royong/kebersihan dengan checklist dan jurnal."],
-      ["#/kuis", "📝 Kuis & Pre–Post", `${D.QUIZ.length} soal dengan pembahasan, pretest–posttest, dan N-gain.`],
-      ["#/refleksi", "💭 Refleksi & Sikap", "Refleksi terstruktur, penilaian diri, dan antarteman."],
-      ["#/modul", "🗂️ Modul Ajar", "Susun modul ajar PBL–PjBL dengan isi otomatis, unduh .doc beserta lampiran."],
-      ["#/lkpd", "🖨️ LKPD", "Cetak atau unduh LKPD PBL dan PjBL untuk siswa SD."],
-      ["#/observasi", "👀 Observasi", "Lembar observasi keterlaksanaan sintaks saat microteaching."],
-      ["#/portofolio", "📂 Portofolio", "Ringkasan progres, ekspor untuk dosen, impor umpan balik."],
-      ["#/dosen", "🎓 Mode Dosen", "Impor portofolio mahasiswa, nilai dengan rubrik, ekspor rekap."],
-    ]
-      .map(([href, t, d]) => `<a class="card card-link" href="${href}"><h3>${t}</h3><p class="muted small">${esc(d)}</p></a>`)
-      .join("");
+    const st = App.state;
+    const s = App.summary(st);
+    const p = st.profile;
+    const orbit = D.SILA.map((x, i) => `<span class="orbit-item o${i + 1}" title="Sila ${x.n}: ${esc(x.simbol)}"><span aria-hidden="true">${x.ikon}</span><small>Sila ${x.n}</small></span>`).join("");
+    const [href, label, hint] = nextStep(st, s);
+    const welcome =
+      p.nama && p.nim
+        ? `<section class="welcome card"><div class="avatar" aria-hidden="true">${esc(p.nama.trim().charAt(0).toUpperCase())}</div>
+            <div class="welcome-text"><p class="muted small">Selamat datang kembali</p><p>Selamat datang, <strong>${esc(p.nama)}</strong> <span class="muted">(${esc(p.nim)})</span></p></div>
+            <div class="welcome-next"><span class="small muted">${esc(hint)}</span><a class="btn" href="${href}">${esc(label)} →</a></div></section>`
+        : App.profileForm("Mulai dengan mengisi identitas");
     return `
       <section class="hero">
-        <p class="small" style="letter-spacing:.08em;text-transform:uppercase;opacity:.9">Untuk mahasiswa PGSD · Mata kuliah Pembelajaran Pendidikan Pancasila SD</p>
-        <h1>Laboratorium PBL &amp; PjBL Terpadu</h1>
-        <p>Sebagai calon guru SD, Anda mempraktikkan <strong>Problem-Based Learning</strong> untuk melatih berpikir kritis dan pemecahan masalah,
-        lalu <strong>Project-Based Learning</strong> untuk menguatkan karakter dan Profil Pelajar Pancasila—sebelum menerapkannya di kelas SD.</p>
-        <div class="row">
-          <a class="btn btn-secondary" href="#/pbl">Mulai studi kasus</a>
-          <a class="btn btn-ghost" style="color:#fff;border-color:#fff" href="#/materi">Pelajari materi</a>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="pill">🇮🇩 Untuk mahasiswa PGSD · Pembelajaran Pendidikan Pancasila SD</span>
+            <h1>Laboratorium <span class="hl">PBL &amp; PjBL</span> Terpadu</h1>
+            <p class="lead">Praktikkan <strong>Problem-Based Learning</strong> untuk melatih berpikir kritis, lalu wujudkan solusinya lewat
+            <strong>Project-Based Learning</strong> yang menguatkan karakter dan Profil Pelajar Pancasila—sebelum Anda menerapkannya di kelas SD.</p>
+            <div class="row"><a class="btn btn-light" href="#/pbl">Mulai studi kasus</a><a class="btn btn-outline-light" href="#/materi">Pelajari materi</a></div>
+            <ul class="hero-stats">
+              <li><strong>${D.CASES.length}</strong><span>kasus PBL</span></li><li><strong>${D.PROJECTS.length}</strong><span>proyek PjBL</span></li>
+              <li><strong>${D.PBL_SYNTAX.length + D.PJBL_SYNTAX.length}</strong><span>sintaks</span></li><li><strong>${D.QUIZ.length}</strong><span>soal kuis</span></li>
+            </ul>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="orbit-ring"></div><div class="emblem"><svg viewBox="0 0 64 64" width="84" height="84"><path d="M32 6l6.6 13.4 14.8 2.1-10.7 10.4 2.5 14.7L32 39.7l-13.2 6.9 2.5-14.7L10.6 21.5l14.8-2.1z" fill="#f2c94c"/><rect x="14" y="50" width="36" height="6" rx="3" fill="#fff"/></svg><span>Pancasila</span></div>${orbit}</div>
         </div>
       </section>
-      ${p.nama && p.nim ? `<p class="alert alert-ok">Selamat datang, <strong>${esc(p.nama)}</strong> (${esc(p.nim)}). <a href="#/pengaturan">Ubah identitas</a></p>` : App.profileForm("Mulai dengan mengisi identitas")}
-      <section class="card gold" aria-labelledby="peran-title" style="margin-top:28px">
-        <h2 id="peran-title">Cara memakai laboratorium ini</h2>
-        <ol>
-          <li><strong>Alami sebagai siswa.</strong> Kerjakan kasus dan proyek dari sudut pandang siswa SD agar Anda merasakan setiap sintaks.</li>
-          <li><strong>Amati sebagai guru.</strong> Setiap tahap menampilkan peran guru dan aktivitas siswa yang harus Anda fasilitasi kelak.</li>
-          <li><strong>Siapkan perangkat ajar.</strong> Susun modul ajar dan LKPD untuk praktik mengajar (microteaching/PPL), lalu minta teman mengisi lembar observasi.</li>
-          <li><strong>Refleksi dan dinilai dosen.</strong> Isi refleksi, ekspor portofolio, lalu terima umpan balik dosen.</li>
-        </ol>
+      ${welcome}
+      <section aria-labelledby="peran-title" class="section">
+        ${App.secHead("Panduan", "Cara memakai laboratorium ini", "peran-title")}
+        <ol class="steps">${STEPS.map(([ic, t, d], i) => `<li class="step-card"><span class="step-num">${i + 1}</span><span class="step-icon" aria-hidden="true">${ic}</span><h3>${esc(t)}</h3><p class="small muted">${esc(d)}</p></li>`).join("")}</ol>
       </section>
-      <section class="stack" aria-labelledby="alur-title">
-        <h2 id="alur-title">Alur pembelajaran terpadu</h2>
-        <div class="flow">${flow}</div>
+      <section aria-labelledby="alur-title" class="section">
+        ${App.secHead("Model terpadu", "Alur pembelajaran terpadu", "alur-title", "Masalah memicu penyelidikan, solusinya diwujudkan menjadi proyek, lalu semuanya direfleksikan.")}
+        <ol class="timeline">${D.INTEGRATION_FLOW.map((f, i) => `<li><span class="dot">${i + 1}</span><strong>${esc(f.label)}</strong><span class="small muted">${esc(f.detail)}</span></li>`).join("")}</ol>
       </section>
-      <section class="stack" aria-labelledby="progres-title" style="margin-top:28px">
-        <h2 id="progres-title">Progres Anda</h2>
-        <div class="grid grid-3">
-          <div class="card"><p class="muted small">Tahap PBL selesai</p><p class="stat">${s.pblDone}/${s.pblTotal}</p>${App.progressBar(s.pblDone, s.pblTotal, "Progres PBL")}<p class="small muted">${s.casesComplete} kasus tuntas</p></div>
-          <div class="card"><p class="muted small">Tahap PjBL selesai</p><p class="stat">${s.pjblDone}/6</p>${App.progressBar(s.pjblDone, 6, "Progres PjBL")}<p class="small muted">${s.pjblProject && s.pjblDone ? esc(s.pjblProject.judul) : "Belum memilih proyek"}</p></div>
-          <div class="card"><p class="muted small">Kuis terbaik</p><p class="stat">${s.quizBest === null ? "–" : s.quizBest}</p><p class="small muted">${s.quizCount} percobaan · KKM ${D.QUIZ_KKM}</p></div>
-          <div class="card"><p class="muted small">Refleksi & sikap</p><p class="stat">${s.refFilled}/${D.REFLECTION.length}</p><p class="small muted">Penilaian diri: ${s.attitude.complete ? "lengkap" : "belum lengkap"} · ${s.peers} penilaian teman</p></div>
+      <section aria-labelledby="progres-title" class="section">
+        ${App.secHead("Pantau", "Progres Anda", "progres-title")}
+        <div class="grid grid-4">
+          <div class="card stat-card">${App.ring(s.pblDone, s.pblTotal, "Progres PBL")}<div><p class="muted small">Tahap PBL</p><p class="stat">${s.pblDone}/${s.pblTotal}</p><p class="small muted">${s.casesComplete} kasus tuntas</p></div></div>
+          <div class="card stat-card">${App.ring(s.pjblDone, 6, "Progres PjBL", "gold")}<div><p class="muted small">Tahap PjBL</p><p class="stat">${s.pjblDone}/6</p><p class="small muted">${s.pjblProject && s.pjblDone ? esc(s.pjblProject.judul) : "Belum memilih proyek"}</p></div></div>
+          <div class="card stat-card">${App.ring(s.quizBest || 0, 100, "Kuis terbaik", "blue")}<div><p class="muted small">Kuis terbaik</p><p class="stat">${s.quizBest === null ? "–" : s.quizBest}</p><p class="small muted">${s.quizCount} percobaan · KKM ${D.QUIZ_KKM}</p></div></div>
+          <div class="card stat-card">${App.ring(s.refFilled, D.REFLECTION.length, "Refleksi", "green")}<div><p class="muted small">Refleksi</p><p class="stat">${s.refFilled}/${D.REFLECTION.length}</p><p class="small muted">Penilaian diri ${s.attitude.complete ? "lengkap" : "belum lengkap"}</p></div></div>
         </div>
       </section>
-      <section class="stack" aria-labelledby="fitur-title" style="margin-top:28px">
-        <h2 id="fitur-title">Fitur</h2>
-        <div class="grid grid-3">${cards}</div>
+      <section aria-labelledby="fitur-title" class="section">
+        ${App.secHead("Jelajahi", "Semua fitur", "fitur-title")}
+        <div class="grid grid-feature">${FEATURES.map(([h, ic, c, t, d]) => `<a class="card card-link feature" href="${h}"><span class="icon-badge ${c}" aria-hidden="true">${ic}</span><h3>${esc(t)}</h3><p class="small muted">${esc(d)}</p><span class="go" aria-hidden="true">→</span></a>`).join("")}</div>
       </section>`;
   };
 
