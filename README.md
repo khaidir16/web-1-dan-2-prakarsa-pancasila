@@ -88,7 +88,20 @@ Memerlukan Python dengan paket `playwright` dan Chromium:
 
 ```bash
 python3 tests/test_app.py
+
+# Emulasi HP (Android memakai Chromium, iPhone/iPad memakai WebKit = mesin Safari)
+PRAKARSA_DEVICE="Pixel 7" python3 tests/test_app.py
+PRAKARSA_DEVICE="Galaxy S9+" python3 tests/test_app.py          # layar 320px
+PRAKARSA_ENGINE=webkit PRAKARSA_DEVICE="iPhone 14" python3 tests/test_app.py
+PRAKARSA_ENGINE=webkit PRAKARSA_DEVICE="iPhone SE" python3 tests/test_app.py
+PRAKARSA_ENGINE=webkit PRAKARSA_DEVICE="iPad Mini" python3 tests/test_app.py
 ```
+
+Catatan perangkat:
+
+- Tampilan diuji sampai lebar 320px; tabel jadwal berubah menjadi tumpukan kartu di layar sempit.
+- Kolom isian memakai huruf 16px agar Safari iOS tidak memperbesar layar saat mengetik.
+- Di iPhone/iPad, fitur **Cetak** tidak tersedia bila website dibuka sebagai aplikasi layar utama (batasan Safari); gunakan **Unduh .doc** atau buka lewat Safari.
 
 ## Catatan konten
 

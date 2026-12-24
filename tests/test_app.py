@@ -2,12 +2,15 @@
 
 Jalankan dari akar proyek:  python3 tests/test_app.py
 Server statis dijalankan otomatis pada port acak.
+
+Uji di perangkat lain (emulasi):
+  PRAKARSA_ENGINE=webkit PRAKARSA_DEVICE="iPhone 14" python3 tests/test_app.py
+  PRAKARSA_DEVICE="Pixel 7" python3 tests/test_app.py
 """
 import functools
 import http.server
 import json
 import os
-import socketserver
 import sys
 import tempfile
 import threading
@@ -25,7 +28,8 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 
 def start_server():
     handler = functools.partial(QuietHandler, directory=ROOT)
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    httpd.daemon_threads = True
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd
 
@@ -34,9 +38,12 @@ class Base(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.httpd = start_server()
-        cls.url = f"http://127.0.0.1:{cls.httpd.server_address[1]}/index.html"
+        cls.url = f"http://localhost:{cls.httpd.server_address[1]}/index.html"
         cls.pw = sync_playwright().start()
-        cls.browser = cls.pw.chromium.launch()
+        cls.browser = getattr(cls.pw, os.environ.get("PRAKARSA_ENGINE", "chromium")).launch()
+        device = os.environ.get("PRAKARSA_DEVICE")
+        cls.device = dict(cls.pw.devices[device]) if device else {}
+        cls.device.pop("default_browser_type", None)
 
     @classmethod
     def tearDownClass(cls):
@@ -46,7 +53,7 @@ class Base(unittest.TestCase):
         cls.httpd.server_close()
 
     def new_page(self):
-        ctx = self.browser.new_context(accept_downloads=True)
+        ctx = self.browser.new_context(accept_downloads=True, **self.device)
         page = ctx.new_page()
         self.errors = []
         page.on("pageerror", lambda e: self.errors.append(str(e)))
@@ -487,6 +494,7 @@ class Motion(Base):
         page.goto(self.url + "#/materi")
         page.goto(self.url + "#/beranda")
         self.assertTrue(page.evaluate("document.getElementById('app').classList.contains('anim-enter')"))
+        page.locator(".figures").scroll_into_view_if_needed()
         page.wait_for_function("document.querySelector('[data-count]') && document.querySelector('.figures').classList.contains('in')")
         page.wait_for_timeout(900)
         counts = page.eval_on_selector_all("[data-count]", "els => els.map(e => [e.textContent, e.dataset.count])")
@@ -495,7 +503,7 @@ class Motion(Base):
             self.assertEqual(float(shown), float(target))
         ctx.close()
 
-        rctx = self.browser.new_context(reduced_motion="reduce")
+        rctx = self.browser.new_context(reduced_motion="reduce", **self.device)
         rpage = rctx.new_page()
         rpage.goto(self.url + "#/pbl")
         self.assertFalse(rpage.evaluate("document.getElementById('app').classList.contains('anim-enter')"))

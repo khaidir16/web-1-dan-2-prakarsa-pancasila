@@ -99,14 +99,14 @@
     const rows = p.jadwal
       .map(
         (r, i) => `<tr>
-        <td><label class="sr-only" for="jd-k-${i}">Kegiatan ${i + 1}</label><input id="jd-k-${i}" type="text" value="${esc(r.kegiatan)}" data-jadwal-idx="${i}" data-key="kegiatan" data-change="jadwal"></td>
+        <td><label class="sr-only" for="jd-k-${i}">Kegiatan ${i + 1}</label><input id="jd-k-${i}" type="text" value="${esc(r.kegiatan)}" data-jadwal-idx="${i}" data-key="kegiatan" data-change="jadwal" placeholder="Kegiatan"></td>
         <td><label class="sr-only" for="jd-t-${i}">Tanggal ${i + 1}</label><input id="jd-t-${i}" type="date" value="${esc(r.tanggal)}" data-jadwal-idx="${i}" data-key="tanggal" data-change="jadwal"></td>
-        <td><label class="sr-only" for="jd-p-${i}">Penanggung jawab ${i + 1}</label><input id="jd-p-${i}" type="text" value="${esc(r.pj)}" data-jadwal-idx="${i}" data-key="pj" data-change="jadwal"></td>
+        <td><label class="sr-only" for="jd-p-${i}">Penanggung jawab ${i + 1}</label><input id="jd-p-${i}" type="text" value="${esc(r.pj)}" data-jadwal-idx="${i}" data-key="pj" data-change="jadwal" placeholder="Penanggung jawab"></td>
         <td><button type="button" class="btn btn-danger btn-sm" data-action="jadwal-del" data-id="${pr.id}" data-idx="${i}" aria-label="Hapus baris ${i + 1}">✕</button></td></tr>`
       )
       .join("");
     return `<form data-handler="pjbl3" data-id="${pr.id}">
-      <div class="table-wrap"><table><thead><tr><th>Kegiatan</th><th>Tanggal</th><th>Penanggung jawab</th><th><span class="sr-only">Aksi</span></th></tr></thead>
+      <div class="table-wrap"><table class="jadwal-table"><thead><tr><th>Kegiatan</th><th>Tanggal</th><th>Penanggung jawab</th><th><span class="sr-only">Aksi</span></th></tr></thead>
       <tbody>${rows || `<tr><td colspan="4" class="muted">Belum ada kegiatan. Tambahkan baris atau isi dari daftar tugas.</td></tr>`}</tbody></table></div>
       <div class="row" style="margin:12px 0"><button type="button" class="btn btn-secondary btn-sm" data-action="jadwal-add" data-id="${pr.id}">+ Tambah baris</button>
       <button type="button" class="btn btn-ghost btn-sm" data-action="jadwal-fill" data-id="${pr.id}">Isi dari daftar tugas proyek</button></div>

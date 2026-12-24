@@ -165,6 +165,11 @@ th,td{border:1px solid #000;padding:6px 8px;vertical-align:top}.ident{width:auto
   };
 
   App.printHTML = function (html) {
+    // Safari iOS tidak menyediakan cetak saat website dibuka sebagai aplikasi layar utama.
+    if (window.navigator.standalone === true) {
+      App.toast("Cetak tidak tersedia di mode aplikasi iPhone/iPad. Gunakan Unduh .doc, atau buka lewat Safari.", true);
+      return;
+    }
     const area = document.getElementById("print-area");
     area.innerHTML = html;
     const cleanup = () => {

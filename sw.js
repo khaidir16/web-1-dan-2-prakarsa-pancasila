@@ -3,7 +3,7 @@
  * Strategi network-first: saat online selalu mengambil versi terbaru, saat offline memakai cache.
  * Naikkan VERSION dan perbarui ASSETS setiap kali berkas ditambah/diganti nama.
  */
-const VERSION = "prakarsa-v5";
+const VERSION = "prakarsa-v6";
 const ASSETS = [
   "./",
   "./index.html",

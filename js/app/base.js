@@ -145,7 +145,7 @@
   App.silaChecks = function (name, selected, legend) {
     const set = new Set((selected || []).map(Number));
     return `<fieldset><legend>${esc(legend)}</legend>${D.SILA.map(
-      (s) => `<label class="check"><input type="checkbox" name="${name}" value="${s.n}" ${set.has(s.n) ? "checked" : ""}><span>${s.ikon} <strong>Sila ${s.n}</strong> — ${esc(s.nama)}</span></label>`
+      (s) => `<label class="check"><input type="checkbox" name="${name}" value="${s.n}" ${set.has(s.n) ? "checked" : ""}><span>${s.ikon} <strong>Sila ${s.n}</strong> — ${esc(s.nama).replace(/\//g, "/<wbr>")}</span></label>`
     ).join("")}</fieldset>`;
   };
   App.silaChips = (list) => (list || []).map((n) => `<span class="chip gold" title="${esc(D.SILA[n - 1].nama)}">Sila ${n}</span>`).join(" ");
