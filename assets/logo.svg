@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo PRAKARSA">
+  <rect width="64" height="64" rx="14" fill="#a3201b"/>
+  <path d="M32 9l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5L32 37.7l-11.2 5.9 2.1-12.5-9.1-8.9 12.6-1.8z" fill="#f2c94c"/>
+  <rect x="12" y="47" width="40" height="6" rx="3" fill="#fff"/>
+</svg>

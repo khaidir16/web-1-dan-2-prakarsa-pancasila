@@ -1,0 +1,76 @@
+# PRAKARSA Pancasila — PBL & PjBL Terpadu
+
+Website laboratorium pembelajaran **Problem-Based Learning (PBL)** dan **Project-Based Learning (PjBL)** terpadu untuk mata kuliah/praktik Pendidikan Pancasila SD. Pengguna: **mahasiswa** (calon guru SD) dan **dosen**.
+
+| Model | Cocok untuk | Contoh materi di website |
+|---|---|---|
+| PBL | Melatih berpikir kritis dan pemecahan masalah | 4 kasus konflik kecil di kelas (piket, ejekan logat, rebutan lapangan, toleransi beragama) |
+| PjBL | Penguatan karakter dan Profil Pelajar Pancasila | 4 proyek gotong royong (kebersihan kelas, taman sekolah, bank sampah, pojok kebinekaan) |
+
+Alur terpadu: **masalah nyata → penyelidikan & solusi (PBL) → proyek aksi (PjBL) → refleksi**.
+
+## Fitur
+
+- **Materi**: konsep, sintaks PBL (5 tahap) dan PjBL (6 tahap), pemetaan integrasi, alokasi waktu, asesmen, sila & CP.
+- **Studi kasus PBL**: 5 tahap berurutan yang terkunci; jawaban awal permanen; umpan balik pilihan sila dan alternatif solusi; argumen Klaim–Bukti–Penalaran; revisi beralasan dengan *diff* kata per kata.
+- **Proyek PjBL**: pertanyaan mendasar (dapat berangkat dari kasus PBL), desain & pembagian peran, jadwal, checklist + jurnal kegiatan, uji hasil berindikator, evaluasi.
+- **Kuis evaluasi**: 15 soal acak dengan pembahasan dan KKM 75.
+- **Refleksi & penilaian sikap**: 8 pertanyaan refleksi, penilaian diri 6 dimensi Profil Pelajar Pancasila (skala 1–4, predikat), penilaian antarteman.
+- **LKPD**: PBL/PjBL, versi kosong atau terisi; cetak/simpan PDF dan unduh `.doc` (Word).
+- **Portofolio**: ringkasan, rincian, ekspor `.json` untuk dosen, pemulihan cadangan, impor umpan balik dosen.
+- **Mode dosen**: impor banyak portofolio, rubrik analitik 0–4 berbobot (PBL & PjBL), nilai akhir (40% PBL + 40% PjBL + 20% kuis terbaik), catatan, ekspor umpan balik `.json` dan rekap `.csv`.
+- **Aksesibilitas**: ukuran teks, kontras tinggi, kurangi animasi, tombol "Bacakan" (Web Speech API browser, tanpa server).
+
+Semua data tersimpan di **localStorage** browser. Tidak ada server, akun, atau API berbayar.
+
+> Mode dosen tidak memakai login; data dosen hanya tersimpan di perangkat yang dipakai. Gunakan perangkat pribadi.
+
+### Gagasan yang diadaptasi
+
+- **PT-AI / PINTARA**: rubrik analitik 0–4 berbobot dengan normalisasi, tahap berurutan terkunci, jawaban awal permanen + revisi beralasan dengan diff kata, struktur argumen CER, refleksi terstruktur, catatan keterlaksanaan sintaks.
+- **AI-TPACK Adaptif**: pengaturan aksesibilitas (skala teks, kontras tinggi, kurangi gerak), fitur bacakan berbasis browser, kejujuran status data.
+
+Gagasan ditulis ulang dalam JavaScript murni; tidak ada kode framework yang disalin.
+
+## Menjalankan
+
+Tanpa build. Buka `index.html` langsung di browser, atau jalankan server statis:
+
+```bash
+python3 -m http.server 8000
+# buka http://localhost:8000
+```
+
+Deploy: unggah seluruh folder ke hosting statis (Vercel, Netlify, GitHub Pages).
+
+## Struktur
+
+```
+index.html
+css/style.css
+assets/logo.svg
+js/core.js          logika murni (diff, rubrik, kuis, sikap, validasi, CSV)
+js/data.js          konten (sila, sintaks, kasus, proyek, kuis, rubrik, refleksi)
+js/app/base.js      state, penyimpanan, helper UI, TTS
+js/app/home.js      beranda, materi, pengaturan
+js/app/pbl.js       studi kasus PBL
+js/app/pjbl.js      proyek PjBL
+js/app/evaluasi.js  kuis, refleksi, penilaian sikap
+js/app/lkpd.js      generator LKPD
+js/app/portofolio.js portofolio & tampilan rincian
+js/app/dosen.js     mode dosen
+js/app/main.js      router & delegasi event
+tests/test_app.py   uji Playwright (logika inti + alur E2E)
+```
+
+## Pengujian
+
+Memerlukan Python dengan paket `playwright` dan Chromium:
+
+```bash
+python3 tests/test_app.py
+```
+
+## Catatan konten
+
+Ringkasan CP disusun untuk keperluan perkuliahan; rujuk dokumen CP resmi terbaru dari Kemendikdasmen sebelum menyusun modul ajar.
